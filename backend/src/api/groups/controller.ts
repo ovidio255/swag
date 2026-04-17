@@ -4,10 +4,10 @@ import * as service from './service';
 
 export const getGroups = async (req: IRequestWithUser, res: Response): Promise<void> => {
     try {
-        const { subjectId, teacherId, period, page, limit } = req.query as Record<string, string>;
+        const { careerId, groupCode, period, page, limit } = req.query as Record<string, string>;
         const result = await service.getGroups({
-            subjectId,
-            teacherId,
+            careerId,
+            groupCode,
             period,
             page: page ? Number(page) : 1,
             limit: limit ? Number(limit) : 20,
@@ -32,8 +32,8 @@ export const createGroup = async (req: IRequestWithUser, res: Response): Promise
     try {
         const group = await service.createGroup(req.body);
         res.status(201).json(group);
-    } catch (err) {
-        res.status(500).json({ message: 'Server error.', error: err });
+    } catch (err: any) {
+        res.status(400).json({ message: err.message || 'Error creando grupo.' });
     }
 };
 
@@ -42,8 +42,8 @@ export const updateGroup = async (req: IRequestWithUser, res: Response): Promise
         const group = await service.updateGroup(req.params.id, req.body);
         if (!group) { res.status(404).json({ message: 'Group not found.' }); return; }
         res.json(group);
-    } catch (err) {
-        res.status(500).json({ message: 'Server error.', error: err });
+    } catch (err: any) {
+        res.status(400).json({ message: err.message || 'Error actualizando grupo.' });
     }
 };
 

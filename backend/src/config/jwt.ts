@@ -7,11 +7,10 @@ export interface JwtPayload {
     userId: string;
     email: string;
     role: 'student' | 'teacher' | 'coordinator';
-    // Datos extras incluidos en el token para evitar queries adicionales
-    matricula?: string;         // Solo para alumnos
-    numeroEmpleado?: string;    // Solo para maestros
-    nombre?: string;
-    apellido?: string;
+    studentNumber?: string;
+    employeeNumber?: string;
+    firstName?: string;
+    lastName?: string;
 }
 
 export const signToken = (payload: JwtPayload): string =>

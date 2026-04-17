@@ -17,11 +17,11 @@ export const createUserWithStudent = async (data: CreateStudentBody) => {
 
     const student = await Student.create({
         userId: user._id,
-        matricula: data.matricula,
-        nombre: data.nombre,
-        apellido: data.apellido,
-        carrera: data.carrera,
-        cuatrimestre: data.cuatrimestre,
+        studentNumber: data.studentNumber,
+        firstName: data.firstName,
+        lastName: data.lastName,
+        careerId: data.careerId,
+        term: data.term,
     });
 
     return { user, student };
@@ -34,11 +34,16 @@ export const createUserWithTeacher = async (data: CreateTeacherBody) => {
 
     const teacher = await Teacher.create({
         userId: user._id,
-        numeroEmpleado: data.numeroEmpleado,
-        nombre: data.nombre,
-        apellido: data.apellido,
-        especialidad: data.especialidad,
+        employeeNumber: data.employeeNumber,
+        firstName: data.firstName,
+        lastName: data.lastName,
+        careerId: data.careerId,
     });
 
     return { user, teacher };
+};
+
+export const updateUserPassword = async (userId: string, newPassword: string) => {
+    const passwordHash = await hashPassword(newPassword);
+    return User.findByIdAndUpdate(userId, { passwordHash }, { new: true });
 };

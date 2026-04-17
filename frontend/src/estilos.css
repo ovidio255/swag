@@ -14,15 +14,19 @@
   }
 
   body {
-    @apply min-h-screen font-sans antialiased bg-slate-100 text-slate-700 dark:bg-oscuro-100 dark:text-neutro-200;
-    background-image: radial-gradient(circle at 0% 0%, rgba(16, 185, 129, 0.08), transparent 55%),
-      radial-gradient(circle at 90% 10%, rgba(59, 130, 246, 0.08), transparent 45%),
-      linear-gradient(180deg, #f8fafc 0%, #eef2ff 50%, #f8fafc 100%);
+    @apply min-h-screen font-sans antialiased text-slate-800 transition-colors duration-300;
+    background-color: #ffffff;
   }
 
-  .theme-dark {
-    background-image: none;
-    background-color: #0d1428;
+  body.theme-dark {
+    color-scheme: dark;
+    color: #e2e8f0;
+    background-color: #020617;
+    background-image: 
+      radial-gradient(at 0% 0%, hsla(158, 100%, 15%, 1) 0px, transparent 50%),
+      radial-gradient(at 100% 0%, hsla(208, 100%, 12%, 1) 0px, transparent 50%),
+      radial-gradient(at 100% 100%, hsla(168, 100%, 14%, 1) 0px, transparent 50%),
+      radial-gradient(at 0% 100%, hsla(216, 100%, 12%, 1) 0px, transparent 50%);
   }
 
   #root {
@@ -35,57 +39,80 @@
 }
 
 @layer components {
+  /* Dynamic Glassmorphism Card Element */
   .tarjeta-suave {
-    @apply rounded-3xl bg-white/95 shadow-xl shadow-slate-200/70 ring-1 ring-slate-900/5 backdrop-blur
-      dark:bg-oscuro-200/70 dark:ring-oscuro-300 dark:shadow-black/20;
+    @apply relative overflow-hidden rounded-2xl border border-white/20 bg-white/40 shadow-glass-light backdrop-blur-xl transition-all duration-300 
+    dark:border-white/10 dark:bg-black/40 dark:shadow-glass hover:bg-white/50 dark:hover:bg-slate-900/50;
   }
 
+  /* Internal glow for glass */
+  .tarjeta-suave::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(135deg, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0) 100%);
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    -webkit-mask-composite: xor;
+    pointer-events: none;
+  }
+
+  body.theme-dark .tarjeta-suave::before {
+    background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 100%);
+  }
+
+  /* Typography */
   .titulo-seccion {
-    @apply text-slate-900 text-3xl font-semibold tracking-tight dark:text-neutro-50;
+    @apply text-slate-900 text-3xl md:text-4xl font-bold tracking-tight dark:text-white drop-shadow-sm;
   }
 
   .descripcion-suave {
-    @apply text-slate-500 text-base dark:text-neutro-300;
+    @apply text-slate-600 text-base mt-2 dark:text-slate-400 font-medium;
   }
 
+  /* Buttons */
   .boton-principal {
-    @apply inline-flex items-center justify-center rounded-xl bg-primario-500 px-5 py-3 text-sm font-semibold uppercase tracking-wide text-white shadow-lg shadow-primario-500/20 transition hover:bg-primario-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primario-500/40 disabled:cursor-not-allowed disabled:bg-primario-500/40 dark:bg-esmeralda-500 dark:text-oscuro-50 dark:shadow-esmeralda-500/25 dark:hover:bg-esmeralda-600 dark:focus-visible:ring-esmeralda-500/40;
+    @apply relative inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 px-6 py-3 text-sm font-bold uppercase tracking-wider text-white shadow-lg shadow-emerald-500/30 transition-all duration-200 hover:from-emerald-600 hover:to-teal-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50 
+    cursor-pointer overflow-hidden disabled:opacity-50 disabled:cursor-not-allowed active:scale-95;
   }
 
   .boton-secundario {
-    @apply inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400/40 disabled:cursor-not-allowed disabled:bg-slate-100 dark:border-oscuro-300 dark:bg-oscuro-200/70 dark:text-neutro-200 dark:hover:bg-oscuro-300 dark:focus-visible:ring-oscuro-300/40;
+    @apply relative inline-flex items-center justify-center rounded-xl border border-white/40 bg-white/30 backdrop-blur-md px-6 py-3 text-sm font-bold text-slate-700 shadow-sm transition-all duration-300 hover:bg-white/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400/40 
+    cursor-pointer dark:text-slate-200 dark:border-white/10 dark:bg-black/30 dark:hover:bg-slate-800/60 active:scale-95;
   }
 
+  /* Forms */
   .campo-formulario {
-    @apply flex flex-col gap-2;
+    @apply flex flex-col gap-2 relative;
   }
 
   .input-formulario {
-    @apply w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-700 shadow-sm transition focus:border-primario-500 focus:outline-none focus:ring-2 focus:ring-primario-500/30 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400 dark:border-oscuro-300 dark:bg-oscuro-200/70 dark:text-neutro-100 dark:focus:border-esmeralda-500 dark:focus:ring-esmeralda-500/30 dark:disabled:bg-oscuro-300;
+    @apply w-full rounded-xl border border-white/40 bg-white/50 backdrop-blur-md px-4 py-3 text-sm font-medium text-slate-800 shadow-sm transition-all duration-200 focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-emerald-500/20 
+    dark:border-white/10 dark:bg-slate-900/50 dark:text-white dark:focus:border-emerald-400 dark:focus:bg-slate-900 dark:focus:ring-emerald-400/20 disabled:opacity-50;
   }
 
   .etiqueta-formulario {
-    @apply text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-neutro-300;
+    @apply text-xs flex items-center gap-1 font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 ml-1;
   }
 
-  .mensaje-error {
-    @apply text-sm font-medium text-rose-500 dark:text-rose-400;
-  }
-
+  /* States */
   .mensaje-estado {
-    @apply rounded-xl border px-4 py-3 text-sm font-semibold;
+    @apply rounded-xl border px-5 py-4 text-sm font-bold backdrop-blur-md;
   }
 
   .mensaje-exito {
-    @apply border-emerald-200 bg-emerald-50 text-emerald-600 dark:border-esmeralda-500/30 dark:bg-esmeralda-500/10 dark:text-esmeralda-500;
+    @apply border-emerald-200/50 bg-emerald-50/50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-400;
   }
 
   .mensaje-fallo {
-    @apply border-rose-200 bg-rose-50 text-rose-500 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400;
+    @apply border-rose-200/50 bg-rose-50/50 text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400;
   }
 
   .mensaje-info {
-    @apply border-blue-200 bg-blue-50 text-blue-600 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-400;
+    @apply border-sky-200/50 bg-sky-50/50 text-sky-700 dark:border-sky-500/30 dark:bg-sky-500/10 dark:text-sky-400;
   }
 }
 
@@ -98,63 +125,24 @@
   .scrollbar-hide::-webkit-scrollbar {
     display: none;
   }
-
-  .animate-fadeIn {
-    animation: fadeIn 0.3s ease-in-out;
-  }
-
-  .animate-slideUp {
-    animation: slideUp 0.4s ease-out;
-  }
-
-  .animate-slideDown {
-    animation: slideDown 0.4s ease-out;
-  }
-
-  @keyframes fadeIn {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
-  }
-
-  @keyframes slideUp {
-    from {
-      opacity: 0;
-      transform: translateY(20px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  @keyframes slideDown {
-    from {
-      opacity: 0;
-      transform: translateY(-20px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
+  
+  .glass-effect {
+    @apply bg-white/40 backdrop-blur-xl border border-white/20 dark:bg-black/40 dark:border-white/10 shadow-glass-light dark:shadow-glass;
   }
 }
 
-/* Estilos personalizados adicionales */
+/* Custom Input Enhancements */
 select.input-formulario {
-  @apply cursor-pointer;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
-  background-position: right 0.5rem center;
+  @apply cursor-pointer appearance-none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%23475569' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
+  background-position: right 1rem center;
   background-repeat: no-repeat;
   background-size: 1.5em 1.5em;
-  padding-right: 2.5rem;
+  padding-right: 3rem;
 }
 
 .dark select.input-formulario {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%9ca3af' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%2394a3b8' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
 }
 
 input[type="date"].input-formulario,
@@ -162,19 +150,89 @@ input[type="time"].input-formulario {
   @apply cursor-pointer;
 }
 
-/* Mejoras para los estados del input */
-.input-formulario:hover:not(:disabled) {
-  @apply border-slate-300 dark:border-oscuro-200;
-}
-
 .input-formulario::placeholder {
-  @apply text-slate-400 dark:text-neutro-500;
+  @apply text-slate-400 font-medium;
 }
 
-/* Transiciones suaves */
-.tarjeta-suave,
-.boton-principal,
-.boton-secundario,
-.input-formulario {
-  @apply transition-all duration-200 ease-out;
+/* SWAG Premium Legacy Mappings for Seamless Upgrade */
+
+.auth-screen {
+  @apply min-h-screen flex items-center justify-center p-4 lg:p-8;
+}
+
+.auth-card {
+  @apply w-full max-w-md rounded-2xl p-8 lg:p-10;
+  @apply bg-white/40 backdrop-blur-xl border border-white/20 dark:bg-black/40 dark:border-white/10 shadow-glass-light dark:shadow-glass;
+}
+
+.screen-center {
+  @apply min-h-[80vh] flex items-center justify-center p-8;
+}
+
+.not-found {
+  @apply flex flex-col items-center justify-center min-h-[80vh] gap-6 text-center p-8;
+}
+
+.not-found__title {
+  @apply text-7xl md:text-9xl font-black text-transparent bg-clip-text bg-gradient-to-br from-emerald-500 to-teal-700 dark:from-emerald-400 dark:to-teal-500 drop-shadow-sm;
+}
+
+.loading-spinner {
+  @apply w-12 h-12 rounded-full border-4 border-slate-200 dark:border-slate-800 border-t-emerald-500 dark:border-t-emerald-400 animate-spin;
+}
+
+/* Material Grids */
+.materias__list {
+  @apply grid gap-6 grid-cols-1 md:grid-cols-2 xl:grid-cols-3 mt-6;
+}
+
+.materias__item {
+  @apply tarjeta-suave p-6 flex flex-col gap-2 relative;
+}
+
+.materias__item-code {
+  @apply text-xs font-bold uppercase tracking-widest text-emerald-600 dark:text-emerald-400;
+}
+
+.materias__item-name {
+  @apply text-xl font-bold text-slate-800 dark:text-white leading-tight;
+}
+
+.materias__item-meta {
+  @apply text-sm font-medium text-slate-500 dark:text-slate-400;
+}
+
+/* Status Flags */
+.materias__status {
+  @apply col-span-full py-4 px-5 rounded-xl font-bold text-sm backdrop-blur-md;
+}
+.materias__status--success {
+  @apply border border-emerald-200/50 bg-emerald-50/50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-400;
+}
+.materias__status--error {
+  @apply border border-rose-200/50 bg-rose-50/50 text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400;
+}
+
+/* Base structural fixes */
+.app-header {
+  @apply sticky top-0 z-40 bg-gradient-to-r from-emerald-500 to-teal-500 dark:from-emerald-700 dark:to-teal-700 shadow-md;
+}
+
+.layout__sidebar {
+  @apply bg-white/60 dark:bg-black/40 backdrop-blur-xl shadow-glass-light border-r border-white/20 dark:border-white/10;
+}
+
+.dashboard-shell__intro,
+.panel-card,
+.materias__header,
+.materias__form {
+  @apply tarjeta-suave p-6;
+}
+
+.sidebar__link--active {
+  @apply bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-md shadow-emerald-500/30 font-bold;
+}
+
+.theme-toggle {
+  @apply p-2 rounded-full hover:bg-slate-200/50 dark:hover:bg-slate-800/50 transition-colors;
 }

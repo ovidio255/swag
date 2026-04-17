@@ -5,9 +5,9 @@ import { CreateTeacherBody } from '../../interfaces/teachers';
 
 export const getTeachers = async (req: IRequestWithUser, res: Response): Promise<void> => {
     try {
-        const { especialidad, search, page, limit } = req.query as Record<string, string>;
+        const { careerId, search, page, limit } = req.query as Record<string, string>;
         const result = await service.getTeachers({
-            especialidad,
+            careerId,
             search,
             page: page ? Number(page) : 1,
             limit: limit ? Number(limit) : 20,

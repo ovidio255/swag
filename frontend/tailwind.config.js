@@ -41,10 +41,17 @@ export default {
         }
       },
       fontFamily: {
-        sans: ["Inter", "system-ui", "sans-serif"]
+        sans: ["Poppins", "system-ui", "sans-serif"]
       },
       boxShadow: {
-        tarjeta: "0 15px 35px -15px rgba(15, 23, 42, 0.35)"
+        tarjeta: "0 15px 35px -15px rgba(15, 23, 42, 0.35)",
+        glass: "0 8px 32px 0 rgba(0, 0, 0, 0.37)",
+        "glass-light": "0 8px 32px 0 rgba(31, 38, 135, 0.15)"
+      },
+      backgroundImage: {
+        'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
+        'glass-gradient': 'linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0))',
+        'glass-gradient-dark': 'linear-gradient(135deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0))'
       }
     }
   },

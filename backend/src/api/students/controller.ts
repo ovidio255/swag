@@ -1,4 +1,4 @@
-import { Response } from 'express';
+ import { Response } from 'express';
 import { IRequestWithUser } from '../../middlewares/interfaces';
 import * as service from './service';
 import { CreateStudentBody } from '../../interfaces/students';
@@ -11,18 +11,18 @@ const forbidden = (res: Response) =>
     res.status(403).json({ message: 'Acceso denegado.' });
 
 // Verifica que un alumno autenticado solo consulte sus propios datos por matrícula
-const alumnoEsPropietario = (req: IRequestWithUser, matricula: string): boolean => {
+const isStudentOwner = (req: IRequestWithUser, studentNumber: string): boolean => {
     if (req.userData?.role !== 'student') return true; // coordinadores y maestros pasan
-    return req.userData?.matricula?.toUpperCase() === matricula.toUpperCase();
+    return req.userData?.studentNumber?.toUpperCase() === studentNumber.toUpperCase();
 };
 
 // ── Por ObjectId ──────────────────────────────────────────────────────────────
 export const getStudents = async (req: IRequestWithUser, res: Response): Promise<void> => {
     try {
-        const { carrera, cuatrimestre, search, page, limit } = req.query as Record<string, string>;
+        const { careerId, term, search, page, limit } = req.query as Record<string, string>;
         const result = await service.getStudents({
-            carrera,
-            cuatrimestre: cuatrimestre ? Number(cuatrimestre) : undefined,
+            careerId,
+            term: term ? Number(term) : undefined,
             search,
             page: page ? Number(page) : 1,
             limit: limit ? Number(limit) : 20,
@@ -103,11 +103,11 @@ export const getStudentSchedule = async (req: IRequestWithUser, res: Response): 
 };
 
 // ── Por Matrícula (identificador principal) ───────────────────────────────────
-export const getStudentByMatricula = async (req: IRequestWithUser, res: Response): Promise<void> => {
+export const getStudentByNumber = async (req: IRequestWithUser, res: Response): Promise<void> => {
     try {
-        const { matricula } = req.params;
-        if (!alumnoEsPropietario(req, matricula)) return void forbidden(res);
-        const alumno = await service.getStudentByMatricula(matricula);
+        const { studentNumber } = req.params;
+        if (!isStudentOwner(req, studentNumber)) return void forbidden(res);
+        const alumno = await service.getStudentByNumber(studentNumber);
         if (!alumno) return void notFound(res);
         res.json(alumno);
     } catch (err) {
@@ -115,11 +115,11 @@ export const getStudentByMatricula = async (req: IRequestWithUser, res: Response
     }
 };
 
-export const getStudentGroupsByMatricula = async (req: IRequestWithUser, res: Response): Promise<void> => {
+export const getStudentGroupsByNumber = async (req: IRequestWithUser, res: Response): Promise<void> => {
     try {
-        const { matricula } = req.params;
-        if (!alumnoEsPropietario(req, matricula)) return void forbidden(res);
-        const grupos = await service.getStudentGroupsByMatricula(matricula);
+        const { studentNumber } = req.params;
+        if (!isStudentOwner(req, studentNumber)) return void forbidden(res);
+        const grupos = await service.getStudentGroupsByNumber(studentNumber);
         if (grupos === null) return void notFound(res);
         res.json(grupos);
     } catch (err) {
@@ -127,12 +127,12 @@ export const getStudentGroupsByMatricula = async (req: IRequestWithUser, res: Re
     }
 };
 
-export const getStudentAttendanceByMatricula = async (req: IRequestWithUser, res: Response): Promise<void> => {
+export const getStudentAttendanceByNumber = async (req: IRequestWithUser, res: Response): Promise<void> => {
     try {
-        const { matricula } = req.params;
-        if (!alumnoEsPropietario(req, matricula)) return void forbidden(res);
+        const { studentNumber } = req.params;
+        if (!isStudentOwner(req, studentNumber)) return void forbidden(res);
         const { groupId, from, to } = req.query as Record<string, string>;
-        const registros = await service.getStudentAttendanceByMatricula(matricula, { groupId, from, to });
+        const registros = await service.getStudentAttendanceByNumber(studentNumber, { groupId, from, to });
         if (registros === null) return void notFound(res);
         res.json(registros);
     } catch (err) {
@@ -140,11 +140,11 @@ export const getStudentAttendanceByMatricula = async (req: IRequestWithUser, res
     }
 };
 
-export const getStudentScheduleByMatricula = async (req: IRequestWithUser, res: Response): Promise<void> => {
+export const getStudentScheduleByNumber = async (req: IRequestWithUser, res: Response): Promise<void> => {
     try {
-        const { matricula } = req.params;
-        if (!alumnoEsPropietario(req, matricula)) return void forbidden(res);
-        const horario = await service.getStudentScheduleByMatricula(matricula);
+        const { studentNumber } = req.params;
+        if (!isStudentOwner(req, studentNumber)) return void forbidden(res);
+        const horario = await service.getStudentScheduleByNumber(studentNumber);
         if (horario === null) return void notFound(res);
         res.json(horario);
     } catch (err) {

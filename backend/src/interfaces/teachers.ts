@@ -3,20 +3,20 @@
 export interface CreateTeacherBody {
     email: string;
     password: string;
-    nombre: string;
-    apellido: string;
-    numeroEmpleado: string;
-    especialidad: string;
+    firstName: string;
+    lastName: string;
+    employeeNumber: string;
+    careerId: string;
 }
 
 export interface UpdateTeacherBody {
-    nombre?: string;
-    apellido?: string;
-    especialidad?: string;
+    firstName?: string;
+    lastName?: string;
+    careerId?: string;
 }
 
 export interface TeacherFilters {
-    especialidad?: string;
+    careerId?: string;
     search?: string;
     page?: number;
     limit?: number;

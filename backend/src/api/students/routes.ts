@@ -20,9 +20,9 @@ router.get('/:id/horario', checkRole(['coordinator', 'student']), ctrl.getStuden
 
 // ── Por Matrícula (identificador principal) ───────────────────────────────────
 // IMPORTANTE: esta ruta debe ir ANTES de /:id para que Express no lo confunda
-router.get('/matricula/:matricula', checkRole(['coordinator', 'student']), ctrl.getStudentByMatricula);
-router.get('/matricula/:matricula/grupos', checkRole(['coordinator', 'student']), ctrl.getStudentGroupsByMatricula);
-router.get('/matricula/:matricula/asistencia', checkRole(['coordinator', 'student']), ctrl.getStudentAttendanceByMatricula);
-router.get('/matricula/:matricula/horario', checkRole(['coordinator', 'student']), ctrl.getStudentScheduleByMatricula);
+router.get('/student-number/:studentNumber', checkRole(['coordinator', 'student']), ctrl.getStudentByNumber);
+router.get('/student-number/:studentNumber/grupos', checkRole(['coordinator', 'student']), ctrl.getStudentGroupsByNumber);
+router.get('/student-number/:studentNumber/asistencia', checkRole(['coordinator', 'student']), ctrl.getStudentAttendanceByNumber);
+router.get('/student-number/:studentNumber/horario', checkRole(['coordinator', 'student']), ctrl.getStudentScheduleByNumber);
 
 export default router;

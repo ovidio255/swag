@@ -3,23 +3,23 @@
 export interface CreateStudentBody {
     email: string;
     password: string;
-    nombre: string;
-    apellido: string;
-    matricula: string;
-    carrera: string;
-    cuatrimestre: number;
+    firstName: string;
+    lastName: string;
+    studentNumber: string;
+    careerId: string;
+    term: number;
 }
 
 export interface UpdateStudentBody {
-    nombre?: string;
-    apellido?: string;
-    carrera?: string;
-    cuatrimestre?: number;
+    firstName?: string;
+    lastName?: string;
+    careerId?: string;
+    term?: number;
 }
 
 export interface StudentFilters {
-    carrera?: string;
-    cuatrimestre?: number;
+    careerId?: string;
+    term?: number;
     search?: string;
     page?: number;
     limit?: number;

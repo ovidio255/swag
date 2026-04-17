@@ -2,26 +2,30 @@ import { Subject, ISubject } from '../../models/Subject';
 import { FilterQuery } from 'mongoose';
 
 export interface SubjectFilters {
-    carrera?: string;
-    cuatrimestre?: number;
+    careerId?: string;
+    term?: number;
     search?: string;
     page?: number;
     limit?: number;
 }
 
 export const getSubjects = async (filters: SubjectFilters) => {
-    const { carrera, cuatrimestre, search, page = 1, limit = 50 } = filters;
+    const { careerId, term, search, page = 1, limit = 50 } = filters;
     const query: FilterQuery<ISubject> = { isActive: true };
 
-    if (carrera) query.carrera = carrera;
-    if (cuatrimestre) query.cuatrimestre = cuatrimestre;
+    if (careerId) query.careerId = careerId;
+    if (term) query.term = term;
     if (search) {
         const regex = new RegExp(search, 'i');
-        query.$or = [{ nombre: regex }, { codigo: regex }];
+        query.$or = [{ name: regex }, { code: regex }];
     }
 
     const [data, total] = await Promise.all([
-        Subject.find(query).skip((page - 1) * limit).limit(limit).select('-__v'),
+        Subject.find(query)
+            .skip((page - 1) * limit)
+            .limit(limit)
+            .populate('careerId', 'name shortCode')
+            .select('-__v'),
         Subject.countDocuments(query),
     ]);
 
@@ -29,7 +33,7 @@ export const getSubjects = async (filters: SubjectFilters) => {
 };
 
 export const getSubjectById = async (id: string) =>
-    Subject.findById(id).select('-__v');
+    Subject.findById(id).populate('careerId', 'name shortCode').select('-__v');
 
 export const createSubject = async (body: Partial<ISubject>) =>
     Subject.create(body);

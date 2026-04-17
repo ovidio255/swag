@@ -1,6 +1,6 @@
 import { Schema, model, Document, Types } from 'mongoose';
 
-export type EnrollmentStatus = 'activo' | 'baja';
+export type EnrollmentStatus = 'active' | 'dropped';
 
 export interface IEnrollment extends Document {
     studentId: Types.ObjectId;
@@ -15,7 +15,7 @@ const enrollmentSchema = new Schema<IEnrollment>(
     {
         studentId: { type: Schema.Types.ObjectId, ref: 'Student', required: true },
         groupId: { type: Schema.Types.ObjectId, ref: 'Group', required: true },
-        status: { type: String, enum: ['activo', 'baja'], default: 'activo' },
+        status: { type: String, enum: ['active', 'dropped'], default: 'active' },
         enrolledAt: { type: Date, default: Date.now },
     },
     { timestamps: true }

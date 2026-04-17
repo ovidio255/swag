@@ -24,24 +24,24 @@ export const login = async (req: IRequestWithUser, res: Response): Promise<void>
         }
 
         // Enriquecer el token con datos extra según el rol
-        let matricula: string | undefined;
-        let numeroEmpleado: string | undefined;
-        let nombre: string | undefined;
-        let apellido: string | undefined;
+        let studentNumber: string | undefined;
+        let employeeNumber: string | undefined;
+        let firstName: string | undefined;
+        let lastName: string | undefined;
 
         if (user.role === 'student') {
-            const alumno = await Student.findOne({ userId: user._id }).select('matricula nombre apellido');
-            if (alumno) {
-                matricula = alumno.matricula;
-                nombre = alumno.nombre;
-                apellido = alumno.apellido;
+            const student = await Student.findOne({ userId: user._id }).select('studentNumber firstName lastName');
+            if (student) {
+                studentNumber = student.studentNumber;
+                firstName = student.firstName;
+                lastName = student.lastName;
             }
         } else if (user.role === 'teacher') {
-            const maestro = await Teacher.findOne({ userId: user._id }).select('numeroEmpleado nombre apellido');
-            if (maestro) {
-                numeroEmpleado = maestro.numeroEmpleado;
-                nombre = maestro.nombre;
-                apellido = maestro.apellido;
+            const teacher = await Teacher.findOne({ userId: user._id }).select('employeeNumber firstName lastName');
+            if (teacher) {
+                employeeNumber = teacher.employeeNumber;
+                firstName = teacher.firstName;
+                lastName = teacher.lastName;
             }
         }
 
@@ -49,10 +49,10 @@ export const login = async (req: IRequestWithUser, res: Response): Promise<void>
             userId: user.id,
             email: user.email,
             role: user.role,
-            matricula,
-            numeroEmpleado,
-            nombre,
-            apellido,
+            studentNumber,
+            employeeNumber,
+            firstName,
+            lastName,
         });
 
         res.json({
@@ -61,10 +61,10 @@ export const login = async (req: IRequestWithUser, res: Response): Promise<void>
                 id: user.id,
                 email: user.email,
                 role: user.role,
-                matricula,
-                numeroEmpleado,
-                nombre,
-                apellido,
+                studentNumber,
+                employeeNumber,
+                firstName,
+                lastName,
             },
         });
     } catch (err) {
@@ -79,9 +79,9 @@ export const me = async (req: IRequestWithUser, res: Response): Promise<void> =>
 
         let profile = null;
         if (role === 'student') {
-            profile = await Student.findOne({ userId }).populate('userId', 'email').select('-__v');
+            profile = await Student.findOne({ userId }).populate('userId', 'email').populate('careerId', 'name shortCode').select('-__v');
         } else if (role === 'teacher') {
-            profile = await Teacher.findOne({ userId }).populate('userId', 'email').select('-__v');
+            profile = await Teacher.findOne({ userId }).populate('userId', 'email').populate('careerId', 'name shortCode').select('-__v');
         }
 
         const user = await User.findById(userId).select('email role isActive');

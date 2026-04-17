@@ -4,10 +4,10 @@ import * as service from './service';
 
 export const getSubjects = async (req: IRequestWithUser, res: Response): Promise<void> => {
     try {
-        const { career, semester, search, page, limit } = req.query as Record<string, string>;
+        const { careerId, term, search, page, limit } = req.query as Record<string, string>;
         const result = await service.getSubjects({
-            career,
-            semester: semester ? Number(semester) : undefined,
+            careerId,
+            term: term ? Number(term) : undefined,
             search,
             page: page ? Number(page) : 1,
             limit: limit ? Number(limit) : 50,

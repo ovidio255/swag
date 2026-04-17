@@ -1,10 +1,9 @@
 import { Schema, model, Document, Types } from 'mongoose';
 
 export interface IGroup extends Document {
-    subjectId: Types.ObjectId;
-    teacherId: Types.ObjectId;
     period: string;        // e.g. "2026-1"
-    groupCode: string;     // e.g. "MAT101-A"
+    groupCode: string;     // e.g. "ISC3A"
+    careerId: Types.ObjectId;  // carrera del grupo (ref: Career)
     capacity: number;
     classroom: string;
     isActive: boolean;
@@ -14,10 +13,9 @@ export interface IGroup extends Document {
 
 const groupSchema = new Schema<IGroup>(
     {
-        subjectId: { type: Schema.Types.ObjectId, ref: 'Subject', required: true },
-        teacherId: { type: Schema.Types.ObjectId, ref: 'Teacher', required: true },
         period: { type: String, required: true, trim: true },
         groupCode: { type: String, required: true, trim: true, uppercase: true },
+        careerId: { type: Schema.Types.ObjectId, ref: 'Career', required: true },
         capacity: { type: Number, required: true, min: 1, default: 30 },
         classroom: { type: String, required: true, trim: true },
         isActive: { type: Boolean, default: true },
@@ -25,7 +23,7 @@ const groupSchema = new Schema<IGroup>(
     { timestamps: true }
 );
 
-groupSchema.index({ subjectId: 1, period: 1 });
-groupSchema.index({ teacherId: 1, period: 1 });
+groupSchema.index({ groupCode: 1, period: 1 }, { unique: true });
+groupSchema.index({ careerId: 1, period: 1 });
 
 export const Group = model<IGroup>('Group', groupSchema);
