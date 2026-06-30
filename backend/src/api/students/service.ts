@@ -3,9 +3,11 @@ import { User } from '../../models/User';
 import { Enrollment } from '../../models/Enrollment';
 import { Attendance } from '../../models/Attendance';
 import { Schedule } from '../../models/Schedule';
-import { createUserWithStudent, hashPassword } from '../users/service';
+import { createUserWithStudent } from '../users/service';
 import { StudentFilters, UpdateStudentBody } from '../../interfaces/students';
 import { FilterQuery } from 'mongoose';
+import { paginatedQuery } from '../../utils/paginatedQuery';
+import { withStudentByNumber } from '../../utils/studentLookup';
 
 export const getStudents = async (filters: StudentFilters) => {
     const { careerId, term, search, page = 1, limit = 20 } = filters;
@@ -18,52 +20,36 @@ export const getStudents = async (filters: StudentFilters) => {
         query.$or = [{ firstName: regex }, { lastName: regex }, { studentNumber: regex }];
     }
 
-    const [data, total] = await Promise.all([
-        Student.find(query)
-            .skip((page - 1) * limit)
-            .limit(limit)
-            .populate('userId', 'email')
-            .populate('careerId', 'name shortCode')
-            .select('-__v'),
-        Student.countDocuments(query),
-    ]);
-
-    return { data, total, page, limit };
+    return paginatedQuery(Student, query, {
+        page,
+        limit,
+        populate: [
+            { path: 'userId', select: 'email' },
+            { path: 'careerId', select: 'name shortCode' },
+        ],
+    });
 };
 
 export const getStudentById = async (id: string) =>
     Student.findById(id).populate('userId', 'email').populate('careerId', 'name shortCode').select('-__v');
 
-// Buscar alumno por matrícula (identificador principal)
 export const getStudentByNumber = async (studentNumber: string) =>
     Student.findOne({ studentNumber: studentNumber.toUpperCase(), isActive: true })
         .populate('userId', 'email')
         .populate('careerId', 'name shortCode')
         .select('-__v');
 
-// Obtener los grupos de un alumno usando su matrícula
-export const getStudentGroupsByNumber = async (studentNumber: string) => {
-    const student = await Student.findOne({ studentNumber: studentNumber.toUpperCase(), isActive: true });
-    if (!student) return null;
-    return getStudentGroups(String(student._id));
-};
+export const getStudentGroupsByNumber = async (studentNumber: string) =>
+    withStudentByNumber(studentNumber, getStudentGroups);
 
-// Obtener asistencias de un alumno usando su matrícula
 export const getStudentAttendanceByNumber = async (
     studentNumber: string,
     filters: { groupId?: string; from?: string; to?: string }
-) => {
-    const student = await Student.findOne({ studentNumber: studentNumber.toUpperCase(), isActive: true });
-    if (!student) return null;
-    return getStudentAttendance(String(student._id), filters);
-};
+) =>
+    withStudentByNumber(studentNumber, (id) => getStudentAttendance(id, filters));
 
-// Obtener horario de un alumno usando su matrícula
-export const getStudentScheduleByNumber = async (studentNumber: string) => {
-    const student = await Student.findOne({ studentNumber: studentNumber.toUpperCase(), isActive: true });
-    if (!student) return null;
-    return getStudentSchedule(String(student._id));
-};
+export const getStudentScheduleByNumber = async (studentNumber: string) =>
+    withStudentByNumber(studentNumber, getStudentSchedule);
 
 export const createStudent = async (body: Parameters<typeof createUserWithStudent>[0]) =>
     createUserWithStudent(body);

@@ -3,6 +3,7 @@ import { User } from '../../models/User';
 import { createUserWithTeacher } from '../users/service';
 import { TeacherFilters, UpdateTeacherBody } from '../../interfaces/teachers';
 import { FilterQuery } from 'mongoose';
+import { paginatedQuery } from '../../utils/paginatedQuery';
 
 export const getTeachers = async (filters: TeacherFilters) => {
     const { careerId, search, page = 1, limit = 20 } = filters;
@@ -14,17 +15,14 @@ export const getTeachers = async (filters: TeacherFilters) => {
         query.$or = [{ firstName: regex }, { lastName: regex }, { employeeNumber: regex }];
     }
 
-    const [data, total] = await Promise.all([
-        Teacher.find(query)
-            .skip((page - 1) * limit)
-            .limit(limit)
-            .populate('userId', 'email')
-            .populate('careerId', 'name shortCode')
-            .select('-__v'),
-        Teacher.countDocuments(query),
-    ]);
-
-    return { data, total, page, limit };
+    return paginatedQuery(Teacher, query, {
+        page,
+        limit,
+        populate: [
+            { path: 'userId', select: 'email' },
+            { path: 'careerId', select: 'name shortCode' },
+        ],
+    });
 };
 
 export const getTeacherById = async (id: string) =>

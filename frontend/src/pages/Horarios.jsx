@@ -1,11 +1,12 @@
-﻿import React, { useEffect, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import React, { useEffect, useState } from "react";
+import { motion } from "framer-motion";
 import { useAuth } from "../hooks/useAuth";
 import schedulesService from "../services/schedulesService";
 import * as groupsService from "../services/groupsService";
 import * as subjectsService from "../services/subjectsService";
 import * as teachersService from "../services/teachersService";
 import * as classroomsService from "../services/classroomsService";
+import { Modal, FormError, FormActions, EmptyState, LoadingSpinner, FIELD_CLASSES, LABEL_CLASSES } from "../components/ui";
 
 const DAYS = ["Domingo", "Lunes", "Martes", "Miercoles", "Jueves", "Viernes", "Sabado"];
 
@@ -26,12 +27,10 @@ const EMPTY_FORM = {
 
 const InputField = ({ label, children }) => (
   <div className="flex flex-col gap-1.5">
-    <label className="text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-neutro-400">{label}</label>
+    <label className={LABEL_CLASSES}>{label}</label>
     {children}
   </div>
 );
-
-const selectCls = "w-full rounded-xl border border-slate-200 dark:border-oscuro-200/60 bg-slate-50 dark:bg-oscuro-300 px-3 py-2.5 text-sm text-slate-900 dark:text-neutro-100 outline-none transition focus:border-primario-500 focus:ring-2 focus:ring-primario-500/20";
 
 const Horarios = () => {
   const { user } = useAuth();
@@ -93,7 +92,6 @@ const Horarios = () => {
   const filteredSubjects = groupCareerId ? subjects.filter((s) => (s.careerId?._id ?? s.careerId) === groupCareerId) : subjects;
   const filteredTeachers = groupCareerId ? teachers.filter((t) => (t.careerId?._id ?? t.careerId) === groupCareerId) : teachers;
 
-  // Agrupar por dia
   const byDay = DAYS.reduce((acc, _, i) => { acc[i] = []; return acc; }, {});
   schedules
     .filter((s) => !filtroGrupo || (s.groupId?._id ?? s.groupId) === filtroGrupo)
@@ -104,7 +102,6 @@ const Horarios = () => {
   return (
     <motion.section initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="space-y-6">
 
-      {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="text-2xl font-bold text-slate-900 dark:text-neutro-100">Horarios</h2>
@@ -137,22 +134,12 @@ const Horarios = () => {
         </div>
       )}
 
-      {/* Contenido */}
       {loading ? (
-        <div className="flex justify-center py-20">
-          <div className="inline-block w-6 h-6 border-2 border-primario-500 border-t-transparent rounded-full animate-spin" />
-        </div>
+        <LoadingSpinner />
       ) : schedules.length === 0 ? (
-        <div className="flex flex-col items-center py-20 text-center gap-3">
-          <span className="text-5xl">📅</span>
-          <p className="font-semibold text-slate-700 dark:text-neutro-200">Sin horarios registrados</p>
-          {isCoord && <p className="text-sm text-slate-500 dark:text-neutro-400">Crea el primer horario con el boton de arriba</p>}
-        </div>
+        <EmptyState emoji="📅" title="Sin horarios registrados" subtitle={isCoord ? "Crea el primer horario con el boton de arriba" : undefined} />
       ) : activeDays.length === 0 ? (
-        <div className="flex flex-col items-center py-16 text-center gap-2">
-          <span className="text-4xl">🔍</span>
-          <p className="font-semibold text-slate-700 dark:text-neutro-200">Sin horarios para este grupo</p>
-        </div>
+        <EmptyState emoji="🔍" title="Sin horarios para este grupo" />
       ) : (
         <div className="space-y-6">
           {activeDays.map(([dayIdx, daySchedules]) => {
@@ -218,79 +205,57 @@ const Horarios = () => {
         </div>
       )}
 
-      {/* Modal nuevo horario */}
-      <AnimatePresence>
-        {showModal && (
-          <motion.div className="fixed inset-0 z-50 flex items-center justify-center p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-            <div className="absolute inset-0 bg-slate-900/50 backdrop-blur-sm" onClick={() => setShowModal(false)} />
-            <motion.div className="relative w-full max-w-lg rounded-2xl bg-white dark:bg-oscuro-100 shadow-2xl border border-slate-200 dark:border-white/10 max-h-[90vh] overflow-y-auto"
-              initial={{ scale: 0.9, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.9, opacity: 0, y: 20 }} transition={{ type: "spring", stiffness: 280, damping: 24 }}>
-              <div className="flex items-center justify-between border-b border-slate-200 dark:border-white/5 px-6 py-4">
-                <h3 className="text-base font-bold text-slate-900 dark:text-neutro-100">Nuevo horario</h3>
-                <button onClick={() => setShowModal(false)} className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-oscuro-200 transition">
-                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
-                </button>
-              </div>
+      {showModal && (
+        <Modal title="Nuevo horario" onClose={() => setShowModal(false)} maxWidth="max-w-lg">
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <InputField label="Grupo">
+              <select value={formData.groupId} onChange={(e) => { set("groupId")(e); setFormData((f) => ({ ...f, groupId: e.target.value, subjectId: "", teacherId: "" })); }} required className={FIELD_CLASSES}>
+                <option value="">Selecciona un grupo…</option>
+                {groups.map((g) => <option key={g._id} value={g._id}>{g.groupCode}{g.careerId?.name ? ` — ${g.careerId.name}` : ""}</option>)}
+              </select>
+            </InputField>
 
-              <form onSubmit={handleSubmit} className="p-6 space-y-4">
-                <InputField label="Grupo">
-                  <select value={formData.groupId} onChange={(e) => { set("groupId")(e); setFormData((f) => ({ ...f, groupId: e.target.value, subjectId: "", teacherId: "" })); }} required className={selectCls}>
-                    <option value="">Selecciona un grupo…</option>
-                    {groups.map((g) => <option key={g._id} value={g._id}>{g.groupCode}{g.careerId?.name ? ` — ${g.careerId.name}` : ""}</option>)}
-                  </select>
-                </InputField>
+            <InputField label="Materia">
+              <select value={formData.subjectId} onChange={set("subjectId")} required className={FIELD_CLASSES}>
+                <option value="">Selecciona una materia…</option>
+                {filteredSubjects.map((s) => <option key={s._id} value={s._id}>{s.name}{s.code ? ` (${s.code})` : ""}</option>)}
+              </select>
+            </InputField>
 
-                <InputField label="Materia">
-                  <select value={formData.subjectId} onChange={set("subjectId")} required className={selectCls}>
-                    <option value="">Selecciona una materia…</option>
-                    {filteredSubjects.map((s) => <option key={s._id} value={s._id}>{s.name}{s.code ? ` (${s.code})` : ""}</option>)}
-                  </select>
-                </InputField>
+            <InputField label="Maestro">
+              <select value={formData.teacherId} onChange={set("teacherId")} required className={FIELD_CLASSES}>
+                <option value="">Selecciona un maestro…</option>
+                {filteredTeachers.map((t) => <option key={t._id} value={t._id}>{t.firstName} {t.lastName}</option>)}
+              </select>
+            </InputField>
 
-                <InputField label="Maestro">
-                  <select value={formData.teacherId} onChange={set("teacherId")} required className={selectCls}>
-                    <option value="">Selecciona un maestro…</option>
-                    {filteredTeachers.map((t) => <option key={t._id} value={t._id}>{t.firstName} {t.lastName}</option>)}
-                  </select>
-                </InputField>
+            <InputField label="Dia de la semana">
+              <select value={formData.dayOfWeek} onChange={set("dayOfWeek")} className={FIELD_CLASSES}>
+                {DAYS.map((d, i) => <option key={i} value={i}>{d}</option>)}
+              </select>
+            </InputField>
 
-                <InputField label="Dia de la semana">
-                  <select value={formData.dayOfWeek} onChange={set("dayOfWeek")} className={selectCls}>
-                    {DAYS.map((d, i) => <option key={i} value={i}>{d}</option>)}
-                  </select>
-                </InputField>
+            <div className="grid grid-cols-2 gap-3">
+              <InputField label="Hora inicio">
+                <input type="time" value={formData.startTime} onChange={set("startTime")} required className={FIELD_CLASSES} />
+              </InputField>
+              <InputField label="Hora fin">
+                <input type="time" value={formData.endTime} onChange={set("endTime")} required className={FIELD_CLASSES} />
+              </InputField>
+            </div>
 
-                <div className="grid grid-cols-2 gap-3">
-                  <InputField label="Hora inicio">
-                    <input type="time" value={formData.startTime} onChange={set("startTime")} required className={selectCls} />
-                  </InputField>
-                  <InputField label="Hora fin">
-                    <input type="time" value={formData.endTime} onChange={set("endTime")} required className={selectCls} />
-                  </InputField>
-                </div>
+            <InputField label="Aula">
+              <select value={formData.classroom} onChange={set("classroom")} required className={FIELD_CLASSES}>
+                <option value="">Selecciona un aula…</option>
+                {classrooms.map((c) => <option key={c._id} value={c.code}>{c.code} – {c.name}</option>)}
+              </select>
+            </InputField>
 
-                <InputField label="Aula">
-                  <select value={formData.classroom} onChange={set("classroom")} required className={selectCls}>
-                    <option value="">Selecciona un aula…</option>
-                    {classrooms.map((c) => <option key={c._id} value={c.code}>{c.code} – {c.name}</option>)}
-                  </select>
-                </InputField>
-
-                {formError && <p className="rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 px-3 py-2 text-sm text-red-600 dark:text-red-400">{formError}</p>}
-
-                <div className="flex gap-3 pt-2">
-                  <button type="button" onClick={() => setShowModal(false)} className="flex-1 rounded-xl border border-slate-200 dark:border-oscuro-200/60 py-2.5 text-sm font-semibold text-slate-600 dark:text-neutro-300 hover:bg-slate-100 dark:hover:bg-oscuro-200 transition">
-                    Cancelar
-                  </button>
-                  <button type="submit" disabled={saving} className="flex-1 rounded-xl bg-gradient-to-r from-primario-500 to-esmeralda-600 py-2.5 text-sm font-bold text-white hover:opacity-90 disabled:opacity-60 transition">
-                    {saving ? "Guardando…" : "Guardar horario"}
-                  </button>
-                </div>
-              </form>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            <FormError message={formError} />
+            <FormActions onCancel={() => setShowModal(false)} saving={saving} saveLabel="Guardar horario" />
+          </form>
+        </Modal>
+      )}
     </motion.section>
   );
 };

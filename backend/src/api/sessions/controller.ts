@@ -1,36 +1,20 @@
 import { Response } from 'express';
 import { IRequestWithUser } from '../../middlewares/interfaces';
 import * as service from './service';
-import { Teacher } from '../../models/Teacher';
-import { Student } from '../../models/Student';
+import { asyncHandler } from '../../utils/asyncHandler';
+import { sendNotFound, requireTeacher, requireStudent } from '../../utils/controllerHelpers';
 
-export const getSessions = async (req: IRequestWithUser, res: Response): Promise<void> => {
-    try {
-        const { groupId, teacherId, date, status } = req.query as Record<string, string>;
-        const sessions = await service.getSessions({
-            groupId,
-            teacherId,
-            date,
-            status
-        });
-        res.json(sessions);
-    } catch (err) {
-        res.status(500).json({ message: 'Server error.', error: err });
-    }
-};
+export const getSessions = asyncHandler(async (req: IRequestWithUser, res: Response) => {
+    const { groupId, teacherId, date, status } = req.query as Record<string, string>;
+    const sessions = await service.getSessions({ groupId, teacherId, date, status });
+    res.json(sessions);
+});
 
-export const getSessionById = async (req: IRequestWithUser, res: Response): Promise<void> => {
-    try {
-        const session = await service.getSessionById(req.params.id);
-        if (!session) {
-            res.status(404).json({ message: 'Sesión no encontrada.' });
-            return;
-        }
-        res.json(session);
-    } catch (err) {
-        res.status(500).json({ message: 'Server error.', error: err });
-    }
-};
+export const getSessionById = asyncHandler(async (req: IRequestWithUser, res: Response) => {
+    const session = await service.getSessionById(req.params.id);
+    if (!session) { sendNotFound(res, 'Sesión'); return; }
+    res.json(session);
+});
 
 export const createSession = async (req: IRequestWithUser, res: Response): Promise<void> => {
     try {
@@ -44,10 +28,7 @@ export const createSession = async (req: IRequestWithUser, res: Response): Promi
 export const updateSession = async (req: IRequestWithUser, res: Response): Promise<void> => {
     try {
         const session = await service.updateSession(req.params.id, req.body);
-        if (!session) {
-            res.status(404).json({ message: 'Sesión no encontrada.' });
-            return;
-        }
+        if (!session) { sendNotFound(res, 'Sesión'); return; }
         res.json(session);
     } catch (err: any) {
         res.status(400).json({ message: err.message || 'Error updating session.' });
@@ -63,64 +44,42 @@ export const updateSessionStatus = async (req: IRequestWithUser, res: Response):
         }
         
         const session = await service.updateSessionStatus(req.params.id, status);
-        if (!session) {
-            res.status(404).json({ message: 'Sesión no encontrada.' });
-            return;
-        }
+        if (!session) { sendNotFound(res, 'Sesión'); return; }
         res.json(session);
     } catch (err: any) {
         res.status(400).json({ message: err.message || 'Error updating session status.' });
     }
 };
 
-export const deleteSession = async (req: IRequestWithUser, res: Response): Promise<void> => {
-    try {
-        const session = await service.deleteSession(req.params.id);
-        if (!session) {
-            res.status(404).json({ message: 'Sesión no encontrada.' });
-            return;
-        }
-        res.json({ message: 'Sesión eliminada correctamente.' });
-    } catch (err) {
-        res.status(500).json({ message: 'Server error.', error: err });
+export const deleteSession = asyncHandler(async (req: IRequestWithUser, res: Response) => {
+    const session = await service.deleteSession(req.params.id);
+    if (!session) { sendNotFound(res, 'Sesión'); return; }
+    res.json({ message: 'Sesión eliminada correctamente.' });
+});
+
+export const getSessionsByGroup = asyncHandler(async (req: IRequestWithUser, res: Response) => {
+    const { groupId } = req.params;
+    const sessions = await service.getSessionsByGroup(groupId);
+    res.json(sessions);
+});
+
+export const getSessionsByTeacher = asyncHandler(async (req: IRequestWithUser, res: Response) => {
+    let teacherId = req.params.teacherId;
+    
+    if (!teacherId && req.userData) {
+        const id = await requireTeacher(req, res);
+        if (!id) return;
+        teacherId = id;
     }
-};
 
-export const getSessionsByGroup = async (req: IRequestWithUser, res: Response): Promise<void> => {
-    try {
-        const { groupId } = req.params;
-        const sessions = await service.getSessionsByGroup(groupId);
-        res.json(sessions);
-    } catch (err) {
-        res.status(500).json({ message: 'Server error.', error: err });
+    if (!teacherId) {
+        res.status(400).json({ message: 'Teacher ID es requerido.' });
+        return;
     }
-};
 
-export const getSessionsByTeacher = async (req: IRequestWithUser, res: Response): Promise<void> => {
-    try {
-        let teacherId = req.params.teacherId;
-        
-        // If not provided, get current user's teacher profile
-        if (!teacherId && req.userData) {
-            const teacher = await Teacher.findOne({ userId: req.userData.userId });
-            if (!teacher) {
-                res.status(403).json({ message: 'No eres un profesor.' });
-                return;
-            }
-            teacherId = String(teacher._id);
-        }
-
-        if (!teacherId) {
-            res.status(400).json({ message: 'Teacher ID es requerido.' });
-            return;
-        }
-
-        const sessions = await service.getSessionsByTeacher(teacherId);
-        res.json(sessions);
-    } catch (err) {
-        res.status(500).json({ message: 'Server error.', error: err });
-    }
-};
+    const sessions = await service.getSessionsByTeacher(teacherId);
+    res.json(sessions);
+});
 
 export const generateSessions = async (req: IRequestWithUser, res: Response): Promise<void> => {
     try {
@@ -156,57 +115,44 @@ export const generateWeekSessions = async (req: IRequestWithUser, res: Response)
     }
 };
 
-export const getTodaySessions = async (req: IRequestWithUser, res: Response): Promise<void> => {
-    try {
-        const today = new Date().toISOString().split('T')[0];
-        const filters: { date: string; teacherId?: string } = { date: today };
+export const getTodaySessions = asyncHandler(async (req: IRequestWithUser, res: Response) => {
+    const today = new Date().toISOString().split('T')[0];
+    const filters: { date: string; teacherId?: string } = { date: today };
 
-        if (req.userData?.role === 'teacher') {
-            const teacher = await Teacher.findOne({ userId: req.userData.userId });
-            if (teacher) filters.teacherId = String(teacher._id);
-        }
-
-        const sessions = await service.getSessions(filters);
-        res.json(sessions);
-    } catch (err) {
-        res.status(500).json({ message: 'Server error.', error: err });
+    if (req.userData?.role === 'teacher') {
+        const teacherId = await requireTeacher(req, res);
+        if (!teacherId) return;
+        filters.teacherId = teacherId;
     }
-};
 
-export const getCurrentSession = async (req: IRequestWithUser, res: Response): Promise<void> => {
-    try {
-        const role = req.userData?.role;
-        const userId = req.userData?.userId;
+    const sessions = await service.getSessions(filters);
+    res.json(sessions);
+});
 
-        if (!role || !userId) {
-            res.status(401).json({ message: 'No autorizado.' });
-            return;
-        }
+export const getCurrentSession = asyncHandler(async (req: IRequestWithUser, res: Response) => {
+    const role = req.userData?.role;
+    const userId = req.userData?.userId;
 
-        if (role === 'teacher') {
-            const teacher = await Teacher.findOne({ userId });
-            if (!teacher) {
-                res.status(403).json({ message: 'No eres un profesor.' });
-                return;
-            }
-            const result = await service.getCurrentSessionForTeacher(String(teacher._id));
-            res.json(result);
-            return;
-        }
-
-        if (role === 'student') {
-            const student = await Student.findOne({ userId });
-            if (!student) {
-                res.status(403).json({ message: 'No eres un alumno.' });
-                return;
-            }
-            const result = await service.getCurrentSessionForStudent(String(student._id));
-            res.json(result);
-            return;
-        }
-
-        res.status(403).json({ message: 'Ruta disponible para maestro y alumno.' });
-    } catch (err) {
-        res.status(500).json({ message: 'Server error.', error: err });
+    if (!role || !userId) {
+        res.status(401).json({ message: 'No autorizado.' });
+        return;
     }
-};
+
+    if (role === 'teacher') {
+        const teacherId = await requireTeacher(req, res);
+        if (!teacherId) return;
+        const result = await service.getCurrentSessionForTeacher(teacherId);
+        res.json(result);
+        return;
+    }
+
+    if (role === 'student') {
+        const studentResult = await requireStudent(req, res);
+        if (!studentResult) return;
+        const result = await service.getCurrentSessionForStudent(studentResult.studentId);
+        res.json(result);
+        return;
+    }
+
+    res.status(403).json({ message: 'Ruta disponible para maestro y alumno.' });
+});
