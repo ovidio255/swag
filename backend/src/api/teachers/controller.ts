@@ -14,7 +14,7 @@ export const getTeachers = async (req: IRequestWithUser, res: Response): Promise
         });
         res.json(result);
     } catch (err) {
-        res.status(500).json({ message: 'Server error.', error: err });
+        res.status(500).json({ message: 'Server error.' });
     }
 };
 
@@ -32,7 +32,7 @@ export const getTeacherById = async (req: IRequestWithUser, res: Response): Prom
         if (!teacher) { res.status(404).json({ message: 'Teacher not found.' }); return; }
         res.json(teacher);
     } catch (err) {
-        res.status(500).json({ message: 'Server error.', error: err });
+        res.status(500).json({ message: 'Server error.' });
     }
 };
 
@@ -45,7 +45,7 @@ export const createTeacher = async (req: IRequestWithUser, res: Response): Promi
             res.status(409).json({ message: 'Email or employee ID already exists.' });
             return;
         }
-        res.status(500).json({ message: 'Server error.', error: err });
+        res.status(500).json({ message: 'Server error.' });
     }
 };
 
@@ -55,7 +55,7 @@ export const updateTeacher = async (req: IRequestWithUser, res: Response): Promi
         if (!teacher) { res.status(404).json({ message: 'Teacher not found.' }); return; }
         res.json(teacher);
     } catch (err) {
-        res.status(500).json({ message: 'Server error.', error: err });
+        res.status(500).json({ message: 'Server error.' });
     }
 };
 
@@ -65,7 +65,7 @@ export const deleteTeacher = async (req: IRequestWithUser, res: Response): Promi
         if (!teacher) { res.status(404).json({ message: 'Teacher not found.' }); return; }
         res.json({ message: 'Teacher deactivated successfully.' });
     } catch (err) {
-        res.status(500).json({ message: 'Server error.', error: err });
+        res.status(500).json({ message: 'Server error.' });
     }
 };
 
@@ -74,6 +74,6 @@ export const getTeacherGroups = async (req: IRequestWithUser, res: Response): Pr
         const groups = await service.getTeacherGroups(req.params.id);
         res.json(groups);
     } catch (err) {
-        res.status(500).json({ message: 'Server error.', error: err });
+        res.status(500).json({ message: 'Server error.' });
     }
 };

@@ -2,7 +2,8 @@ import { Response } from 'express';
 import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'dev_secret';
+const JWT_SECRET = process.env.JWT_SECRET;
+if (!JWT_SECRET) throw new Error('JWT_SECRET environment variable is required');
 
 // activeStreams maps groupId to the teacher's active SSE Response connection
 export const activeStreams = new Map<string, Response>();

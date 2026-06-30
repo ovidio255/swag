@@ -38,6 +38,6 @@ export const updatePassword = async (req: IRequestWithUser, res: Response): Prom
 
         res.json({ message: 'Contraseña actualizada correctamente.' });
     } catch (err) {
-        res.status(500).json({ message: 'Error interno del servidor.', error: err });
+        res.status(500).json({ message: 'Error interno del servidor.' });
     }
 };

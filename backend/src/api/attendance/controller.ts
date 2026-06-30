@@ -9,7 +9,8 @@ import { Enrollment } from '../../models/Enrollment';
 import * as qrManager from './qrManager';
 import jwt from 'jsonwebtoken';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'dev_secret';
+const JWT_SECRET = process.env.JWT_SECRET;
+if (!JWT_SECRET) throw new Error('JWT_SECRET environment variable is required');
 
 export const markAttendance = async (req: IRequestWithUser, res: Response): Promise<void> => {
     try {
@@ -29,7 +30,7 @@ export const markAttendance = async (req: IRequestWithUser, res: Response): Prom
         const result = await service.markAttendance(groupId, date, records, String(teacher._id));
         res.status(201).json({ message: 'Attendance marked.', result });
     } catch (err) {
-        res.status(500).json({ message: 'Server error.', error: err });
+        res.status(500).json({ message: 'Server error.' });
     }
 };
 
@@ -60,7 +61,7 @@ export const getAttendance = async (req: IRequestWithUser, res: Response): Promi
         const records = await service.getAttendance({ groupId, studentId, sessionId, from, to });
         res.json(records);
     } catch (err) {
-        res.status(500).json({ message: 'Server error.', error: err });
+        res.status(500).json({ message: 'Server error.' });
     }
 };
 
@@ -70,7 +71,7 @@ export const getAttendanceBySession = async (req: IRequestWithUser, res: Respons
         const records = await service.getAttendanceBySession(sessionId);
         res.json(records);
     } catch (err) {
-        res.status(500).json({ message: 'Server error.', error: err });
+        res.status(500).json({ message: 'Server error.' });
     }
 };
 
@@ -81,7 +82,7 @@ export const updateAttendance = async (req: IRequestWithUser, res: Response): Pr
         if (!record) { res.status(404).json({ message: 'Attendance record not found.' }); return; }
         res.json(record);
     } catch (err) {
-        res.status(500).json({ message: 'Server error.', error: err });
+        res.status(500).json({ message: 'Server error.' });
     }
 };
 
@@ -200,6 +201,6 @@ export const scanQR = async (req: IRequestWithUser, res: Response): Promise<void
         
         res.status(200).json({ message: `¡Asistencia registrada! Hola, ${student.firstName} 👋` });
     } catch (err) {
-        res.status(500).json({ message: 'Server error processing scan.', error: err });
+        res.status(500).json({ message: 'Server error processing scan.' });
     }
 };

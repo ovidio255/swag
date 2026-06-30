@@ -16,7 +16,8 @@ export const getSubjects = async (filters: SubjectFilters) => {
     if (careerId) query.careerId = careerId;
     if (term) query.term = term;
     if (search) {
-        const regex = new RegExp(search, 'i');
+        const escaped = search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const regex = new RegExp(escaped, 'i');
         query.$or = [{ name: regex }, { code: regex }];
     }
 

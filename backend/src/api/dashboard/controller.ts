@@ -97,6 +97,6 @@ export const getStats = async (req: IRequestWithUser, res: Response): Promise<vo
             absentsByGroup,
         });
     } catch (err) {
-        res.status(500).json({ message: 'Error del servidor.', error: err });
+        res.status(500).json({ message: 'Error del servidor.' });
     }
 };
