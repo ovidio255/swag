@@ -10,11 +10,23 @@ const app = express();
 const PORT = process.env.PORT ?? 3000;
 
 // ─── Middleware ───────────────────────────────────────────────────────────────
+const ALLOWED_ORIGINS = (process.env.CORS_ORIGINS ?? '')
+    .split(',')
+    .map((o) => o.trim())
+    .filter(Boolean);
+
 app.use(cors({
-    origin: (_origin: string | undefined, cb: (err: Error | null, allow?: boolean) => void) => cb(null, true),
+    origin: (origin: string | undefined, cb: (err: Error | null, allow?: boolean) => void) => {
+        // Allow requests with no origin (mobile apps, curl, server-to-server)
+        if (!origin || ALLOWED_ORIGINS.length === 0 || ALLOWED_ORIGINS.includes(origin)) {
+            cb(null, true);
+        } else {
+            cb(new Error('Not allowed by CORS'));
+        }
+    },
     credentials: true,
 }));
-app.use(express.json());
+app.use(express.json({ limit: '1mb' }));
 app.use(logger);
 
 // ─── Routes ──────────────────────────────────────────────────────────────────
@@ -30,7 +42,9 @@ app.use((_req, res) => res.status(404).json({ message: 'Route not found.' }));
 app.use((err: any, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
     console.error('[ERROR]', err);
     const status = err.status ?? err.statusCode ?? 500;
-    res.status(status).json({ message: err.message ?? 'Internal server error.' });
+    res.status(status).json({
+        message: status === 500 ? 'Internal server error.' : (err.message ?? 'Internal server error.'),
+    });
 });
 
 // ─── Start ───────────────────────────────────────────────────────────────────

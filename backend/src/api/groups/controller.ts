@@ -14,7 +14,7 @@ export const getGroups = async (req: IRequestWithUser, res: Response): Promise<v
         });
         res.json(result);
     } catch (err) {
-        res.status(500).json({ message: 'Server error.', error: err });
+        res.status(500).json({ message: 'Server error.' });
     }
 };
 
@@ -24,7 +24,7 @@ export const getGroupById = async (req: IRequestWithUser, res: Response): Promis
         if (!group) { res.status(404).json({ message: 'Group not found.' }); return; }
         res.json(group);
     } catch (err) {
-        res.status(500).json({ message: 'Server error.', error: err });
+        res.status(500).json({ message: 'Server error.' });
     }
 };
 
@@ -53,7 +53,7 @@ export const deleteGroup = async (req: IRequestWithUser, res: Response): Promise
         if (!group) { res.status(404).json({ message: 'Group not found.' }); return; }
         res.json({ message: 'Group deactivated successfully.' });
     } catch (err) {
-        res.status(500).json({ message: 'Server error.', error: err });
+        res.status(500).json({ message: 'Server error.' });
     }
 };
 
@@ -67,7 +67,7 @@ export const enrollStudent = async (req: IRequestWithUser, res: Response): Promi
             res.status(409).json({ message: 'Student is already enrolled in this group.' });
             return;
         }
-        res.status(500).json({ message: 'Server error.', error: err });
+        res.status(500).json({ message: 'Server error.' });
     }
 };
 
@@ -77,7 +77,7 @@ export const unenrollStudent = async (req: IRequestWithUser, res: Response): Pro
         if (!enrollment) { res.status(404).json({ message: 'Enrollment not found.' }); return; }
         res.json({ message: 'Student removed from group.' });
     } catch (err) {
-        res.status(500).json({ message: 'Server error.', error: err });
+        res.status(500).json({ message: 'Server error.' });
     }
 };
 
@@ -86,6 +86,6 @@ export const getGroupStudents = async (req: IRequestWithUser, res: Response): Pr
         const students = await service.getGroupStudents(req.params.id);
         res.json(students);
     } catch (err) {
-        res.status(500).json({ message: 'Server error.', error: err });
+        res.status(500).json({ message: 'Server error.' });
     }
 };

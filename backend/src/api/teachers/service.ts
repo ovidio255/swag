@@ -10,7 +10,8 @@ export const getTeachers = async (filters: TeacherFilters) => {
 
     if (careerId) query.careerId = careerId;
     if (search) {
-        const regex = new RegExp(search, 'i');
+        const escaped = search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const regex = new RegExp(escaped, 'i');
         query.$or = [{ firstName: regex }, { lastName: regex }, { employeeNumber: regex }];
     }
 

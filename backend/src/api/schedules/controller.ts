@@ -12,7 +12,7 @@ export const getSchedules = async (req: IRequestWithUser, res: Response): Promis
         });
         res.json(result);
     } catch (err) {
-        res.status(500).json({ message: 'Server error.', error: err });
+        res.status(500).json({ message: 'Server error.' });
     }
 };
 
@@ -21,7 +21,7 @@ export const createSchedule = async (req: IRequestWithUser, res: Response): Prom
         const schedule = await service.createSchedule(req.body);
         res.status(201).json(schedule);
     } catch (err) {
-        res.status(500).json({ message: 'Server error.', error: err });
+        res.status(500).json({ message: 'Server error.' });
     }
 };
 
@@ -31,7 +31,7 @@ export const updateSchedule = async (req: IRequestWithUser, res: Response): Prom
         if (!schedule) { res.status(404).json({ message: 'Schedule not found.' }); return; }
         res.json(schedule);
     } catch (err) {
-        res.status(500).json({ message: 'Server error.', error: err });
+        res.status(500).json({ message: 'Server error.' });
     }
 };
 
@@ -41,7 +41,7 @@ export const getScheduleById = async (req: IRequestWithUser, res: Response): Pro
         if (!schedule) { res.status(404).json({ message: 'Schedule not found.' }); return; }
         res.json(schedule);
     } catch (err) {
-        res.status(500).json({ message: 'Server error.', error: err });
+        res.status(500).json({ message: 'Server error.' });
     }
 };
 
@@ -51,6 +51,6 @@ export const deleteSchedule = async (req: IRequestWithUser, res: Response): Prom
         if (!schedule) { res.status(404).json({ message: 'Schedule not found.' }); return; }
         res.json({ message: 'Schedule deleted successfully.' });
     } catch (err) {
-        res.status(500).json({ message: 'Server error.', error: err });
+        res.status(500).json({ message: 'Server error.' });
     }
 };
