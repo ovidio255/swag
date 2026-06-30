@@ -29,7 +29,8 @@ export const markAttendance = async (req: IRequestWithUser, res: Response): Prom
         const result = await service.markAttendance(groupId, date, records, String(teacher._id));
         res.status(201).json({ message: 'Attendance marked.', result });
     } catch (err) {
-        res.status(500).json({ message: 'Server error.', error: err });
+        console.error('[attendance]', err);
+        res.status(500).json({ message: 'Server error.' });
     }
 };
 
@@ -60,7 +61,8 @@ export const getAttendance = async (req: IRequestWithUser, res: Response): Promi
         const records = await service.getAttendance({ groupId, studentId, sessionId, from, to });
         res.json(records);
     } catch (err) {
-        res.status(500).json({ message: 'Server error.', error: err });
+        console.error('[attendance]', err);
+        res.status(500).json({ message: 'Server error.' });
     }
 };
 
@@ -70,7 +72,8 @@ export const getAttendanceBySession = async (req: IRequestWithUser, res: Respons
         const records = await service.getAttendanceBySession(sessionId);
         res.json(records);
     } catch (err) {
-        res.status(500).json({ message: 'Server error.', error: err });
+        console.error('[attendance]', err);
+        res.status(500).json({ message: 'Server error.' });
     }
 };
 
@@ -81,7 +84,8 @@ export const updateAttendance = async (req: IRequestWithUser, res: Response): Pr
         if (!record) { res.status(404).json({ message: 'Attendance record not found.' }); return; }
         res.json(record);
     } catch (err) {
-        res.status(500).json({ message: 'Server error.', error: err });
+        console.error('[attendance]', err);
+        res.status(500).json({ message: 'Server error.' });
     }
 };
 
@@ -134,7 +138,10 @@ export const streamQR = async (req: IRequestWithUser, res: Response): Promise<vo
             qrManager.activeStreams.delete(groupId);
         });
     } catch (err) {
-        res.status(500).end();
+        console.error('[attendance/streamQR]', err);
+        if (!res.headersSent) {
+            res.status(500).json({ message: 'Failed to start QR stream.' });
+        }
     }
 };
 
@@ -200,6 +207,7 @@ export const scanQR = async (req: IRequestWithUser, res: Response): Promise<void
         
         res.status(200).json({ message: `¡Asistencia registrada! Hola, ${student.firstName} 👋` });
     } catch (err) {
-        res.status(500).json({ message: 'Server error processing scan.', error: err });
+        console.error('[attendance/scanQR]', err);
+        res.status(500).json({ message: 'Server error processing scan.' });
     }
 };

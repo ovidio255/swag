@@ -29,7 +29,8 @@ export const getStudents = async (req: IRequestWithUser, res: Response): Promise
         });
         res.json(result);
     } catch (err) {
-        res.status(500).json({ message: 'Error del servidor.', error: err });
+        console.error('[students]', err);
+        res.status(500).json({ message: 'Error del servidor.' });
     }
 };
 
@@ -42,7 +43,8 @@ export const getStudentById = async (req: IRequestWithUser, res: Response): Prom
             return void forbidden(res);
         res.json(alumno);
     } catch (err) {
-        res.status(500).json({ message: 'Error del servidor.', error: err });
+        console.error('[students]', err);
+        res.status(500).json({ message: 'Error del servidor.' });
     }
 };
 
@@ -53,7 +55,8 @@ export const createStudent = async (req: IRequestWithUser, res: Response): Promi
     } catch (err: any) {
         if (err.code === 11000)
             return void res.status(409).json({ message: 'El email o la matrícula ya existen.' });
-        res.status(500).json({ message: 'Error del servidor.', error: err });
+        console.error('[students]', err);
+        res.status(500).json({ message: 'Error del servidor.' });
     }
 };
 
@@ -63,7 +66,8 @@ export const updateStudent = async (req: IRequestWithUser, res: Response): Promi
         if (!alumno) return void notFound(res);
         res.json(alumno);
     } catch (err) {
-        res.status(500).json({ message: 'Error del servidor.', error: err });
+        console.error('[students]', err);
+        res.status(500).json({ message: 'Error del servidor.' });
     }
 };
 
@@ -73,7 +77,8 @@ export const deleteStudent = async (req: IRequestWithUser, res: Response): Promi
         if (!alumno) return void notFound(res);
         res.json({ message: 'Alumno desactivado correctamente.' });
     } catch (err) {
-        res.status(500).json({ message: 'Error del servidor.', error: err });
+        console.error('[students]', err);
+        res.status(500).json({ message: 'Error del servidor.' });
     }
 };
 
@@ -81,7 +86,8 @@ export const getStudentGroups = async (req: IRequestWithUser, res: Response): Pr
     try {
         res.json(await service.getStudentGroups(req.params.id));
     } catch (err) {
-        res.status(500).json({ message: 'Error del servidor.', error: err });
+        console.error('[students]', err);
+        res.status(500).json({ message: 'Error del servidor.' });
     }
 };
 
@@ -90,7 +96,8 @@ export const getStudentAttendance = async (req: IRequestWithUser, res: Response)
         const { groupId, from, to } = req.query as Record<string, string>;
         res.json(await service.getStudentAttendance(req.params.id, { groupId, from, to }));
     } catch (err) {
-        res.status(500).json({ message: 'Error del servidor.', error: err });
+        console.error('[students]', err);
+        res.status(500).json({ message: 'Error del servidor.' });
     }
 };
 
@@ -98,7 +105,8 @@ export const getStudentSchedule = async (req: IRequestWithUser, res: Response): 
     try {
         res.json(await service.getStudentSchedule(req.params.id));
     } catch (err) {
-        res.status(500).json({ message: 'Error del servidor.', error: err });
+        console.error('[students]', err);
+        res.status(500).json({ message: 'Error del servidor.' });
     }
 };
 
@@ -111,7 +119,8 @@ export const getStudentByNumber = async (req: IRequestWithUser, res: Response): 
         if (!alumno) return void notFound(res);
         res.json(alumno);
     } catch (err) {
-        res.status(500).json({ message: 'Error del servidor.', error: err });
+        console.error('[students]', err);
+        res.status(500).json({ message: 'Error del servidor.' });
     }
 };
 
@@ -123,7 +132,8 @@ export const getStudentGroupsByNumber = async (req: IRequestWithUser, res: Respo
         if (grupos === null) return void notFound(res);
         res.json(grupos);
     } catch (err) {
-        res.status(500).json({ message: 'Error del servidor.', error: err });
+        console.error('[students]', err);
+        res.status(500).json({ message: 'Error del servidor.' });
     }
 };
 
@@ -136,7 +146,8 @@ export const getStudentAttendanceByNumber = async (req: IRequestWithUser, res: R
         if (registros === null) return void notFound(res);
         res.json(registros);
     } catch (err) {
-        res.status(500).json({ message: 'Error del servidor.', error: err });
+        console.error('[students]', err);
+        res.status(500).json({ message: 'Error del servidor.' });
     }
 };
 
@@ -148,6 +159,7 @@ export const getStudentScheduleByNumber = async (req: IRequestWithUser, res: Res
         if (horario === null) return void notFound(res);
         res.json(horario);
     } catch (err) {
-        res.status(500).json({ message: 'Error del servidor.', error: err });
+        console.error('[students]', err);
+        res.status(500).json({ message: 'Error del servidor.' });
     }
 };

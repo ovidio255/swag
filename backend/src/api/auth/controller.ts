@@ -68,7 +68,8 @@ export const login = async (req: IRequestWithUser, res: Response): Promise<void>
             },
         });
     } catch (err) {
-        res.status(500).json({ message: 'Error del servidor.', error: err });
+        console.error('[auth/login]', err);
+        res.status(500).json({ message: 'Error del servidor.' });
     }
 };
 
@@ -88,6 +89,7 @@ export const me = async (req: IRequestWithUser, res: Response): Promise<void> =>
 
         res.json({ user, profile });
     } catch (err) {
-        res.status(500).json({ message: 'Error del servidor.', error: err });
+        console.error('[auth/me]', err);
+        res.status(500).json({ message: 'Error del servidor.' });
     }
 };

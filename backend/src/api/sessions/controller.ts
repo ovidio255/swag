@@ -15,7 +15,8 @@ export const getSessions = async (req: IRequestWithUser, res: Response): Promise
         });
         res.json(sessions);
     } catch (err) {
-        res.status(500).json({ message: 'Server error.', error: err });
+        console.error('[sessions]', err);
+        res.status(500).json({ message: 'Server error.' });
     }
 };
 
@@ -28,7 +29,8 @@ export const getSessionById = async (req: IRequestWithUser, res: Response): Prom
         }
         res.json(session);
     } catch (err) {
-        res.status(500).json({ message: 'Server error.', error: err });
+        console.error('[sessions]', err);
+        res.status(500).json({ message: 'Server error.' });
     }
 };
 
@@ -82,7 +84,8 @@ export const deleteSession = async (req: IRequestWithUser, res: Response): Promi
         }
         res.json({ message: 'Sesión eliminada correctamente.' });
     } catch (err) {
-        res.status(500).json({ message: 'Server error.', error: err });
+        console.error('[sessions]', err);
+        res.status(500).json({ message: 'Server error.' });
     }
 };
 
@@ -92,7 +95,8 @@ export const getSessionsByGroup = async (req: IRequestWithUser, res: Response): 
         const sessions = await service.getSessionsByGroup(groupId);
         res.json(sessions);
     } catch (err) {
-        res.status(500).json({ message: 'Server error.', error: err });
+        console.error('[sessions]', err);
+        res.status(500).json({ message: 'Server error.' });
     }
 };
 
@@ -118,7 +122,8 @@ export const getSessionsByTeacher = async (req: IRequestWithUser, res: Response)
         const sessions = await service.getSessionsByTeacher(teacherId);
         res.json(sessions);
     } catch (err) {
-        res.status(500).json({ message: 'Server error.', error: err });
+        console.error('[sessions]', err);
+        res.status(500).json({ message: 'Server error.' });
     }
 };
 
@@ -169,7 +174,8 @@ export const getTodaySessions = async (req: IRequestWithUser, res: Response): Pr
         const sessions = await service.getSessions(filters);
         res.json(sessions);
     } catch (err) {
-        res.status(500).json({ message: 'Server error.', error: err });
+        console.error('[sessions]', err);
+        res.status(500).json({ message: 'Server error.' });
     }
 };
 
@@ -207,6 +213,7 @@ export const getCurrentSession = async (req: IRequestWithUser, res: Response): P
 
         res.status(403).json({ message: 'Ruta disponible para maestro y alumno.' });
     } catch (err) {
-        res.status(500).json({ message: 'Server error.', error: err });
+        console.error('[sessions]', err);
+        res.status(500).json({ message: 'Server error.' });
     }
 };

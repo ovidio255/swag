@@ -14,7 +14,8 @@ export const getSubjects = async (req: IRequestWithUser, res: Response): Promise
         });
         res.json(result);
     } catch (err) {
-        res.status(500).json({ message: 'Server error.', error: err });
+        console.error('[subjects]', err);
+        res.status(500).json({ message: 'Server error.' });
     }
 };
 
@@ -24,7 +25,8 @@ export const getSubjectById = async (req: IRequestWithUser, res: Response): Prom
         if (!subject) { res.status(404).json({ message: 'Subject not found.' }); return; }
         res.json(subject);
     } catch (err) {
-        res.status(500).json({ message: 'Server error.', error: err });
+        console.error('[subjects]', err);
+        res.status(500).json({ message: 'Server error.' });
     }
 };
 
@@ -37,7 +39,8 @@ export const createSubject = async (req: IRequestWithUser, res: Response): Promi
             res.status(409).json({ message: 'Subject code already exists.' });
             return;
         }
-        res.status(500).json({ message: 'Server error.', error: err });
+        console.error('[subjects]', err);
+        res.status(500).json({ message: 'Server error.' });
     }
 };
 
@@ -47,7 +50,8 @@ export const updateSubject = async (req: IRequestWithUser, res: Response): Promi
         if (!subject) { res.status(404).json({ message: 'Subject not found.' }); return; }
         res.json(subject);
     } catch (err) {
-        res.status(500).json({ message: 'Server error.', error: err });
+        console.error('[subjects]', err);
+        res.status(500).json({ message: 'Server error.' });
     }
 };
 
@@ -57,6 +61,7 @@ export const deleteSubject = async (req: IRequestWithUser, res: Response): Promi
         if (!subject) { res.status(404).json({ message: 'Subject not found.' }); return; }
         res.json({ message: 'Subject deactivated successfully.' });
     } catch (err) {
-        res.status(500).json({ message: 'Server error.', error: err });
+        console.error('[subjects]', err);
+        res.status(500).json({ message: 'Server error.' });
     }
 };

@@ -8,6 +8,7 @@ export const getClassrooms = async (req: IRequestWithUser, res: Response): Promi
         const data = await service.getClassrooms({ type });
         res.json(data);
     } catch (err) {
-        res.status(500).json({ message: 'Server error.', error: err });
+        console.error('[classrooms]', err);
+        res.status(500).json({ message: 'Server error.' });
     }
 };
