@@ -5,6 +5,7 @@ import { Group } from '../../models/Group';
 import { Teacher } from '../../models/Teacher';
 import { Enrollment } from '../../models/Enrollment';
 import { Types } from 'mongoose';
+import { parseMinutes, getDayRange } from '../../utils/timeUtils';
 
 interface CreateSessionRequest {
     scheduleId: string;
@@ -17,16 +18,7 @@ interface CreateSessionRequest {
     notes?: string;
 }
 
-const parseMinutes = (time: string): number => {
-    const [h, m] = time.split(':').map(Number);
-    return h * 60 + m;
-};
 
-const getDayRange = (dateStr: string) => {
-    const dayStart = new Date(`${dateStr}T00:00:00`);
-    const dayEnd = new Date(`${dateStr}T23:59:59.999`);
-    return { dayStart, dayEnd };
-};
 
 const ensureSessionForSchedule = async (
     schedule: any,

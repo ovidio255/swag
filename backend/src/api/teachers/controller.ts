@@ -2,78 +2,59 @@ import { Response } from 'express';
 import { IRequestWithUser } from '../../middlewares/interfaces';
 import * as service from './service';
 import { CreateTeacherBody } from '../../interfaces/teachers';
+import { asyncHandler } from '../../utils/asyncHandler';
+import { sendNotFound, isDuplicateKeyError, handleDuplicateKey } from '../../utils/controllerHelpers';
 
-export const getTeachers = async (req: IRequestWithUser, res: Response): Promise<void> => {
-    try {
-        const { careerId, search, page, limit } = req.query as Record<string, string>;
-        const result = await service.getTeachers({
-            careerId,
-            search,
-            page: page ? Number(page) : 1,
-            limit: limit ? Number(limit) : 20,
-        });
-        res.json(result);
-    } catch (err) {
-        res.status(500).json({ message: 'Server error.', error: err });
-    }
-};
+export const getTeachers = asyncHandler(async (req: IRequestWithUser, res: Response) => {
+    const { careerId, search, page, limit } = req.query as Record<string, string>;
+    const result = await service.getTeachers({
+        careerId,
+        search,
+        page: page ? Number(page) : 1,
+        limit: limit ? Number(limit) : 20,
+    });
+    res.json(result);
+});
 
-export const getTeacherById = async (req: IRequestWithUser, res: Response): Promise<void> => {
-    try {
-        // Teachers can only view their own profile
-        if (req.userData?.role === 'teacher') {
-            const teacher = await service.getTeacherById(req.params.id);
-            if (!teacher || String(teacher.userId) !== req.userData.userId) {
-                res.status(403).json({ message: 'Access denied.' });
-                return;
-            }
-        }
+export const getTeacherById = asyncHandler(async (req: IRequestWithUser, res: Response) => {
+    if (req.userData?.role === 'teacher') {
         const teacher = await service.getTeacherById(req.params.id);
-        if (!teacher) { res.status(404).json({ message: 'Teacher not found.' }); return; }
-        res.json(teacher);
-    } catch (err) {
-        res.status(500).json({ message: 'Server error.', error: err });
+        if (!teacher || String(teacher.userId) !== req.userData.userId) {
+            res.status(403).json({ message: 'Access denied.' });
+            return;
+        }
     }
-};
+    const teacher = await service.getTeacherById(req.params.id);
+    if (!teacher) { sendNotFound(res, 'Teacher'); return; }
+    res.json(teacher);
+});
 
 export const createTeacher = async (req: IRequestWithUser, res: Response): Promise<void> => {
     try {
         const result = await service.createTeacher(req.body as CreateTeacherBody);
         res.status(201).json(result);
     } catch (err: any) {
-        if (err.code === 11000) {
-            res.status(409).json({ message: 'Email or employee ID already exists.' });
+        if (isDuplicateKeyError(err)) {
+            handleDuplicateKey(res, 'Email or employee ID already exists.');
             return;
         }
         res.status(500).json({ message: 'Server error.', error: err });
     }
 };
 
-export const updateTeacher = async (req: IRequestWithUser, res: Response): Promise<void> => {
-    try {
-        const teacher = await service.updateTeacher(req.params.id, req.body);
-        if (!teacher) { res.status(404).json({ message: 'Teacher not found.' }); return; }
-        res.json(teacher);
-    } catch (err) {
-        res.status(500).json({ message: 'Server error.', error: err });
-    }
-};
+export const updateTeacher = asyncHandler(async (req: IRequestWithUser, res: Response) => {
+    const teacher = await service.updateTeacher(req.params.id, req.body);
+    if (!teacher) { sendNotFound(res, 'Teacher'); return; }
+    res.json(teacher);
+});
 
-export const deleteTeacher = async (req: IRequestWithUser, res: Response): Promise<void> => {
-    try {
-        const teacher = await service.deactivateTeacher(req.params.id);
-        if (!teacher) { res.status(404).json({ message: 'Teacher not found.' }); return; }
-        res.json({ message: 'Teacher deactivated successfully.' });
-    } catch (err) {
-        res.status(500).json({ message: 'Server error.', error: err });
-    }
-};
+export const deleteTeacher = asyncHandler(async (req: IRequestWithUser, res: Response) => {
+    const teacher = await service.deactivateTeacher(req.params.id);
+    if (!teacher) { sendNotFound(res, 'Teacher'); return; }
+    res.json({ message: 'Teacher deactivated successfully.' });
+});
 
-export const getTeacherGroups = async (req: IRequestWithUser, res: Response): Promise<void> => {
-    try {
-        const groups = await service.getTeacherGroups(req.params.id);
-        res.json(groups);
-    } catch (err) {
-        res.status(500).json({ message: 'Server error.', error: err });
-    }
-};
+export const getTeacherGroups = asyncHandler(async (req: IRequestWithUser, res: Response) => {
+    const groups = await service.getTeacherGroups(req.params.id);
+    res.json(groups);
+});

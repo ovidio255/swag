@@ -1,5 +1,6 @@
 import { Subject, ISubject } from '../../models/Subject';
 import { FilterQuery } from 'mongoose';
+import { paginatedQuery } from '../../utils/paginatedQuery';
 
 export interface SubjectFilters {
     careerId?: string;
@@ -20,16 +21,11 @@ export const getSubjects = async (filters: SubjectFilters) => {
         query.$or = [{ name: regex }, { code: regex }];
     }
 
-    const [data, total] = await Promise.all([
-        Subject.find(query)
-            .skip((page - 1) * limit)
-            .limit(limit)
-            .populate('careerId', 'name shortCode')
-            .select('-__v'),
-        Subject.countDocuments(query),
-    ]);
-
-    return { data, total, page, limit };
+    return paginatedQuery(Subject, query, {
+        page,
+        limit,
+        populate: [{ path: 'careerId', select: 'name shortCode' }],
+    });
 };
 
 export const getSubjectById = async (id: string) =>

@@ -1,29 +1,12 @@
-﻿import React, { useState, useEffect, useCallback } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import React, { useState, useEffect, useCallback } from "react";
+import { motion } from "framer-motion";
 import * as groupsService from "../services/groupsService";
 import * as studentsService from "../services/studentsService";
 import * as classroomsService from "../services/classroomsService";
 import { getCareers } from "../services/careersService";
 import { useAuth } from "../hooks/useAuth";
+import { Modal, FormError, FormActions, SearchInput, EmptyState, LoadingSpinner, FIELD_CLASSES, LABEL_CLASSES } from "../components/ui";
 
-const Modal = ({ title, onClose, children }) => (
-    <AnimatePresence>
-        <motion.div className="fixed inset-0 z-50 flex items-center justify-center p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-            <div className="absolute inset-0 bg-slate-900/50 backdrop-blur-sm" onClick={onClose} />
-            <motion.div className="relative w-full max-w-lg rounded-2xl bg-white dark:bg-oscuro-100 shadow-2xl border border-slate-200 dark:border-oscuro-200/60" initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.9, opacity: 0 }} transition={{ type: "spring", stiffness: 280, damping: 24 }}>
-                <div className="flex items-center justify-between border-b border-slate-200 dark:border-oscuro-200/60/50 px-6 py-4">
-                    <h3 className="text-base font-bold text-slate-900 dark:text-neutro-100">{title}</h3>
-                    <button onClick={onClose} className="rounded-lg p-1.5 text-slate-400 dark:text-neutro-500 hover:bg-slate-100 transition">
-                        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
-                    </button>
-                </div>
-                <div className="p-6 max-h-[70vh] overflow-y-auto">{children}</div>
-            </motion.div>
-        </motion.div>
-    </AnimatePresence>
-);
-
-// Formulario para crear/editar grupo
 const EMPTY_FORM = { groupCode: "", period: "", capacity: 30, classroom: "", careerId: "" };
 
 const Grupos = () => {
@@ -43,18 +26,14 @@ const Grupos = () => {
     const [formError, setFormError] = useState("");
     const [tab, setTab] = useState("info");
 
-    // Para el catálogo de espacios
     const [espacios, setEspacios] = useState([]);
     const [carreras, setCarreras] = useState([]);
 
-    // ── Carga de grupos ────────────────────────────────────────────────────────
     const cargarGrupos = useCallback(async () => {
         setLoading(true);
         try {
             const res = await groupsService.getGroups();
-            // La API devuelve un array directamente (normalizado por el servicio)
-            let lista = res || [];
-            setGrupos(lista);
+            setGrupos(res || []);
         } finally {
             setLoading(false);
         }
@@ -62,7 +41,6 @@ const Grupos = () => {
 
     useEffect(() => { cargarGrupos(); }, [cargarGrupos]);
 
-    // ── Carga del catálogo de espacios para el formulario ────────────────────
     const cargarCatalogos = useCallback(async () => {
         try {
             const [resEspacios, resCarreras] = await Promise.all([
@@ -74,14 +52,12 @@ const Grupos = () => {
         } catch { /* ignorar */ }
     }, []);
 
-    // ── Detalle de grupo ───────────────────────────────────────────────────────
     const abrirDetalle = async (g) => {
         setGrupoSeleccionado(g);
         setTab("info");
         setModalGrupo("detalle");
         try {
             const res = await groupsService.getGroupStudents(g._id);
-            // Enrollment docs con studentId populado
             const raw = Array.isArray(res) ? res : (res.students ?? res.data ?? []);
             const mapped = raw.map((e) => {
                 const stu = e.studentId ?? e;
@@ -137,7 +113,6 @@ const Grupos = () => {
         catch { alert("No se pudo eliminar el grupo."); }
     };
 
-    // ── Búsqueda de alumnos para inscribir ────────────────────────────────────
     const buscarAlumnos = useCallback(async (q) => {
         if (!q) { setAlumnosBuscados([]); return; }
         try {
@@ -198,15 +173,12 @@ const Grupos = () => {
                 )}
             </div>
 
-            <div className="relative">
-                <svg className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 dark:text-neutro-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" /></svg>
-                <input type="search" value={busqueda} onChange={(e) => setBusqueda(e.target.value)} placeholder="Buscar por grupo o cuatrimestre…" className="w-full rounded-xl border border-slate-200 dark:border-oscuro-200/60 bg-white dark:bg-oscuro-200 py-2.5 pl-10 pr-4 text-sm text-slate-900 dark:text-neutro-100 outline-none transition focus:border-primario-500 focus:ring-2 focus:ring-primario-500/20 shadow-sm" />
-            </div>
+            <SearchInput value={busqueda} onChange={(e) => setBusqueda(e.target.value)} placeholder="Buscar por grupo o cuatrimestre…" />
 
             {loading ? (
-                <div className="flex justify-center py-16"><div className="loading-spinner" /></div>
+                <LoadingSpinner />
             ) : filtrados.length === 0 ? (
-                <div className="flex flex-col items-center py-16 text-center"><div className="mb-3 text-5xl">📂</div><p className="font-semibold text-slate-700 dark:text-neutro-200">Sin grupos</p></div>
+                <EmptyState emoji="📂" title="Sin grupos" />
             ) : (
                 <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                     {filtrados.map((g, i) => {
@@ -237,9 +209,8 @@ const Grupos = () => {
                 </div>
             )}
 
-            {/* Modal Detalle */}
             {modalGrupo === "detalle" && grupoSeleccionado && (
-                <Modal title={grupoSeleccionado.groupCode ?? "Detalle"} onClose={() => setModalGrupo(null)}>
+                <Modal title={grupoSeleccionado.groupCode ?? "Detalle"} onClose={() => setModalGrupo(null)} maxWidth="max-w-lg">
                     <div className="flex gap-2 mb-4">
                         {["info", "alumnos"].map((t) => (
                             <button key={t} onClick={() => setTab(t)} className={`flex-1 rounded-xl py-2 text-sm font-semibold capitalize transition ${tab === t ? "bg-primario-500 text-white" : "bg-slate-100 text-slate-600 dark:text-neutro-300 hover:bg-slate-200"}`}>
@@ -297,30 +268,28 @@ const Grupos = () => {
                 </Modal>
             )}
 
-            {/* Modal Crear/Editar (solo coordinator) */}
             {modalGrupo === "form" && isCoord && (
-                <Modal title={grupoSeleccionado ? "Editar grupo" : "Nuevo grupo"} onClose={() => setModalGrupo(null)}>
+                <Modal title={grupoSeleccionado ? "Editar grupo" : "Nuevo grupo"} onClose={() => setModalGrupo(null)} maxWidth="max-w-lg">
                     <form onSubmit={handleGuardar} className="space-y-4">
                         <div className="space-y-1">
-                            <label className="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-neutro-400">Nombre del grupo</label>
-                            <input value={form.groupCode} onChange={(e) => setForm((f) => ({ ...f, groupCode: e.target.value }))} placeholder="ISC-3A" required className="w-full rounded-xl border border-slate-200 dark:border-oscuro-200/60 bg-slate-100 dark:bg-oscuro-300 px-3 py-2.5 text-sm text-slate-900 dark:text-neutro-100 outline-none focus:border-primario-500 focus:ring-2 focus:ring-primario-500/20" />
+                            <label className={LABEL_CLASSES}>Nombre del grupo</label>
+                            <input value={form.groupCode} onChange={(e) => setForm((f) => ({ ...f, groupCode: e.target.value }))} placeholder="ISC-3A" required className={FIELD_CLASSES} />
                         </div>
                         <div className="space-y-1">
-                            <label className="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-neutro-400">Carrera</label>
-                            <select required value={form.careerId} onChange={(e) => setForm((f) => ({ ...f, careerId: e.target.value }))} className="w-full rounded-xl border border-slate-200 dark:border-oscuro-200/60 bg-slate-100 dark:bg-oscuro-300 px-3 py-2.5 text-sm text-slate-900 dark:text-neutro-100 outline-none focus:border-primario-500 focus:ring-2 focus:ring-primario-500/20">
+                            <label className={LABEL_CLASSES}>Carrera</label>
+                            <select required value={form.careerId} onChange={(e) => setForm((f) => ({ ...f, careerId: e.target.value }))} className={FIELD_CLASSES}>
                                 <option value="">Seleccionar carrera...</option>
                                 {carreras.map((c) => <option key={c._id} value={c._id}>{c.name}</option>)}
                             </select>
                         </div>
-                        {/* Período y Aula */}
                         <div className="grid grid-cols-2 gap-3">
                             <div className="space-y-1">
-                                <label className="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-neutro-400">Período</label>
-                                <input value={form.period} onChange={(e) => setForm((f) => ({ ...f, period: e.target.value }))} placeholder="2026-1" required className="w-full rounded-xl border border-slate-200 dark:border-oscuro-200/60 bg-slate-100 dark:bg-oscuro-300 px-3 py-2.5 text-sm text-slate-900 dark:text-neutro-100 outline-none focus:border-primario-500 focus:ring-2 focus:ring-primario-500/20" />
+                                <label className={LABEL_CLASSES}>Período</label>
+                                <input value={form.period} onChange={(e) => setForm((f) => ({ ...f, period: e.target.value }))} placeholder="2026-1" required className={FIELD_CLASSES} />
                             </div>
                             <div className="space-y-1">
-                                <label className="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-neutro-400">Aula</label>
-                                <select value={form.classroom} onChange={(e) => setForm((f) => ({ ...f, classroom: e.target.value }))} required className="w-full rounded-xl border border-slate-200 dark:border-oscuro-200/60 bg-slate-100 dark:bg-oscuro-300 px-3 py-2.5 text-sm text-slate-900 dark:text-neutro-100 outline-none focus:border-primario-500 focus:ring-2 focus:ring-primario-500/20">
+                                <label className={LABEL_CLASSES}>Aula</label>
+                                <select value={form.classroom} onChange={(e) => setForm((f) => ({ ...f, classroom: e.target.value }))} required className={FIELD_CLASSES}>
                                     <option value="">Selecciona un aula/laboratorio…</option>
                                     {espacios.map((esp) => (
                                         <option key={esp._id} value={esp.code}>
@@ -330,16 +299,12 @@ const Grupos = () => {
                                 </select>
                             </div>
                         </div>
-                        {/* Capacidad */}
                         <div className="space-y-1">
-                            <label className="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-neutro-400">Capacidad</label>
-                            <input type="number" min="1" max="100" value={form.capacity} onChange={(e) => setForm((f) => ({ ...f, capacity: e.target.value }))} className="w-full rounded-xl border border-slate-200 dark:border-oscuro-200/60 bg-slate-100 dark:bg-oscuro-300 px-3 py-2.5 text-sm text-slate-900 dark:text-neutro-100 outline-none focus:border-primario-500 focus:ring-2 focus:ring-primario-500/20" />
+                            <label className={LABEL_CLASSES}>Capacidad</label>
+                            <input type="number" min="1" max="100" value={form.capacity} onChange={(e) => setForm((f) => ({ ...f, capacity: e.target.value }))} className={FIELD_CLASSES} />
                         </div>
-                        {formError && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">{formError}</p>}
-                        <div className="flex gap-3 pt-2">
-                            <button type="button" onClick={() => setModalGrupo(null)} className="flex-1 rounded-xl border border-slate-200 dark:border-oscuro-200/60 py-2.5 text-sm font-semibold text-slate-600 dark:text-neutro-300 hover:bg-slate-100 dark:bg-oscuro-300 transition">Cancelar</button>
-                            <button type="submit" disabled={saving} className="flex-1 rounded-xl bg-gradient-to-r from-primario-500 to-esmeralda-600 py-2.5 text-sm font-bold text-white hover:opacity-90 disabled:opacity-60 transition">{saving ? "Guardando…" : "Guardar"}</button>
-                        </div>
+                        <FormError message={formError} />
+                        <FormActions onCancel={() => setModalGrupo(null)} saving={saving} />
                     </form>
                 </Modal>
             )}
@@ -348,5 +313,3 @@ const Grupos = () => {
 };
 
 export default Grupos;
-
-

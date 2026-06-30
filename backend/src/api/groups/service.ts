@@ -3,6 +3,7 @@ import { Student } from '../../models/Student';
 import { Enrollment } from '../../models/Enrollment';
 import { FilterQuery } from 'mongoose';
 import { IGroup } from '../../models/Group';
+import { paginatedQuery } from '../../utils/paginatedQuery';
 
 export interface GroupFilters {
     careerId?: string;
@@ -20,16 +21,11 @@ export const getGroups = async (filters: GroupFilters) => {
     if (groupCode) query.groupCode = { $regex: groupCode, $options: 'i' };
     if (period) query.period = period;
 
-    const [data, total] = await Promise.all([
-        Group.find(query)
-            .skip((page - 1) * limit)
-            .limit(limit)
-            .populate('careerId', 'name shortCode')
-            .select('-__v'),
-        Group.countDocuments(query),
-    ]);
-
-    return { data, total, page, limit };
+    return paginatedQuery(Group, query, {
+        page,
+        limit,
+        populate: [{ path: 'careerId', select: 'name shortCode' }],
+    });
 };
 
 export const getGroupById = async (id: string) =>
@@ -56,7 +52,6 @@ export const deleteGroup = async (id: string) =>
     Group.findByIdAndUpdate(id, { isActive: false }, { new: true });
 
 export const enrollStudent = async (groupId: string, studentId: string) => {
-    // Validate career match
     const [group, student] = await Promise.all([
         Group.findById(groupId),
         Student.findById(studentId),
