@@ -17,11 +17,12 @@ api.interceptors.request.use((config) => {
     return config;
 });
 
-// Si el backend responde 401, limpiar sesión y redirigir
+// Si el backend responde 401, limpiar sesión y redirigir (excepto en login)
 api.interceptors.response.use(
     (res) => res,
     (error) => {
-        if (error.response?.status === 401) {
+        const isLoginRequest = error.config?.url?.includes("/auth/login");
+        if (error.response?.status === 401 && !isLoginRequest) {
             localStorage.removeItem("swag_token");
             localStorage.removeItem("swag_user");
             window.location.href = "/login";

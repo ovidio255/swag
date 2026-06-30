@@ -129,9 +129,8 @@ export const validateScheduleConflicts = async (
     endTime: string,
     excludeSessionId?: string
 ): Promise<{ valid: boolean; message?: string }> => {
-    try {
-        // Check if group already has a session at this time
-        const groupConflict = await Session.findOne({
+    // Check if group already has a session at this time
+    const groupConflict = await Session.findOne({
             groupId: new Types.ObjectId(groupId),
             date: new Date(date),
             $or: [
@@ -172,9 +171,6 @@ export const validateScheduleConflicts = async (
         }
 
         return { valid: true };
-    } catch (err) {
-        throw err;
-    }
 };
 
 export const getSessions = async (filters?: {
@@ -183,201 +179,169 @@ export const getSessions = async (filters?: {
     date?: string;
     status?: string;
 }): Promise<ISession[]> => {
-    try {
-        const query: any = {};
-        
-        if (filters?.groupId) query.groupId = new Types.ObjectId(filters.groupId);
-        if (filters?.teacherId) query.teacherId = new Types.ObjectId(filters.teacherId);
-        if (filters?.status) query.status = filters.status;
-        if (filters?.date) {
-            const startOfDay = new Date(filters.date);
-            startOfDay.setHours(0, 0, 0, 0);
-            const endOfDay = new Date(filters.date);
-            endOfDay.setHours(23, 59, 59, 999);
-            query.date = { $gte: startOfDay, $lte: endOfDay };
-        }
-
-        return await Session.find(query)
-            .populate('groupId')
-            .populate('teacherId', 'firstName lastName')
-            .populate('subjectId')
-            .sort({ date: 1, startTime: 1 });
-    } catch (err) {
-        throw err;
+    const query: any = {};
+    
+    if (filters?.groupId) query.groupId = new Types.ObjectId(filters.groupId);
+    if (filters?.teacherId) query.teacherId = new Types.ObjectId(filters.teacherId);
+    if (filters?.status) query.status = filters.status;
+    if (filters?.date) {
+        const startOfDay = new Date(filters.date);
+        startOfDay.setHours(0, 0, 0, 0);
+        const endOfDay = new Date(filters.date);
+        endOfDay.setHours(23, 59, 59, 999);
+        query.date = { $gte: startOfDay, $lte: endOfDay };
     }
+
+    return Session.find(query)
+        .populate('groupId')
+        .populate('teacherId', 'firstName lastName')
+        .populate('subjectId')
+        .sort({ date: 1, startTime: 1 });
 };
 
 export const getSessionById = async (sessionId: string): Promise<ISession | null> => {
-    try {
-        return await Session.findById(sessionId)
-            .populate('groupId')
-            .populate('teacherId', 'firstName lastName')
-            .populate('subjectId')
-            .populate('scheduleId');
-    } catch (err) {
-        throw err;
-    }
+    return Session.findById(sessionId)
+        .populate('groupId')
+        .populate('teacherId', 'firstName lastName')
+        .populate('subjectId')
+        .populate('scheduleId');
 };
 
 export const createSession = async (data: CreateSessionRequest): Promise<ISession> => {
-    try {
-        // Validate schedule exists
-        const schedule = await Schedule.findById(data.scheduleId);
-        if (!schedule) {
-            throw new Error('Horario no encontrado');
-        }
-
-        // Validate group exists
-        const group = await Group.findById(data.groupId);
-        if (!group) {
-            throw new Error('Grupo no encontrado');
-        }
-
-        // Validate teacher exists (assigned in schedule)
-        const teacher = await Teacher.findById(schedule.teacherId);
-        if (!teacher) {
-            throw new Error('Profesor no encontrado');
-        }
-
-        // Check for schedule conflicts
-        const conflictCheck = await validateScheduleConflicts(
-            data.groupId,
-            String(schedule.teacherId),
-            data.date,
-            data.startTime,
-            data.endTime
-        );
-
-        if (!conflictCheck.valid) {
-            throw new Error(conflictCheck.message);
-        }
-
-        // Validate time format
-        const timeRegex = /^([0-1][0-9]|2[0-3]):[0-5][0-9]$/;
-        if (!timeRegex.test(data.startTime) || !timeRegex.test(data.endTime)) {
-            throw new Error('Formato de hora inválido. Use HH:MM');
-        }
-
-        if (data.startTime >= data.endTime) {
-            throw new Error('La hora de inicio debe ser anterior a la hora de fin');
-        }
-
-        const session = await Session.create({
-            scheduleId: data.scheduleId,
-            groupId: data.groupId,
-            teacherId: schedule.teacherId,
-            subjectId: schedule.subjectId,
-            date: new Date(data.date),
-            startTime: data.startTime,
-            endTime: data.endTime,
-            classroom: data.classroom,
-            notes: data.notes,
-            status: 'scheduled'
-        });
-
-        return await session.populate(['groupId', 'teacherId', 'subjectId', 'scheduleId']);
-    } catch (err) {
-        throw err;
+    // Validate schedule exists
+    const schedule = await Schedule.findById(data.scheduleId);
+    if (!schedule) {
+        throw new Error('Horario no encontrado');
     }
+
+    // Validate group exists
+    const group = await Group.findById(data.groupId);
+    if (!group) {
+        throw new Error('Grupo no encontrado');
+    }
+
+    // Validate teacher exists (assigned in schedule)
+    const teacher = await Teacher.findById(schedule.teacherId);
+    if (!teacher) {
+        throw new Error('Profesor no encontrado');
+    }
+
+    // Check for schedule conflicts
+    const conflictCheck = await validateScheduleConflicts(
+        data.groupId,
+        String(schedule.teacherId),
+        data.date,
+        data.startTime,
+        data.endTime
+    );
+
+    if (!conflictCheck.valid) {
+        throw new Error(conflictCheck.message);
+    }
+
+    // Validate time format
+    const timeRegex = /^([0-1][0-9]|2[0-3]):[0-5][0-9]$/;
+    if (!timeRegex.test(data.startTime) || !timeRegex.test(data.endTime)) {
+        throw new Error('Formato de hora inválido. Use HH:MM');
+    }
+
+    if (data.startTime >= data.endTime) {
+        throw new Error('La hora de inicio debe ser anterior a la hora de fin');
+    }
+
+    const session = await Session.create({
+        scheduleId: data.scheduleId,
+        groupId: data.groupId,
+        teacherId: schedule.teacherId,
+        subjectId: schedule.subjectId,
+        date: new Date(data.date),
+        startTime: data.startTime,
+        endTime: data.endTime,
+        classroom: data.classroom,
+        notes: data.notes,
+        status: 'scheduled'
+    });
+
+    return session.populate(['groupId', 'teacherId', 'subjectId', 'scheduleId']);
 };
 
 export const updateSession = async (
     sessionId: string,
     data: Partial<CreateSessionRequest>
 ): Promise<ISession | null> => {
-    try {
-        const session = await Session.findById(sessionId);
-        if (!session) return null;
+    const session = await Session.findById(sessionId);
+    if (!session) return null;
 
-        // If updating date/time, validate conflicts
-        if (data.date || data.startTime || data.endTime || data.teacherId || data.groupId) {
-            const groupId = data.groupId || String(session.groupId);
-            const teacherId = data.teacherId || String(session.teacherId);
-            const date = data.date || new Date(session.date).toISOString().split('T')[0];
-            const startTime = data.startTime || session.startTime;
-            const endTime = data.endTime || session.endTime;
+    // If updating date/time, validate conflicts
+    if (data.date || data.startTime || data.endTime || data.teacherId || data.groupId) {
+        const groupId = data.groupId || String(session.groupId);
+        const teacherId = data.teacherId || String(session.teacherId);
+        const date = data.date || new Date(session.date).toISOString().split('T')[0];
+        const startTime = data.startTime || session.startTime;
+        const endTime = data.endTime || session.endTime;
 
-            const conflictCheck = await validateScheduleConflicts(
-                groupId,
-                teacherId,
-                date,
-                startTime,
-                endTime,
-                sessionId
-            );
+        const conflictCheck = await validateScheduleConflicts(
+            groupId,
+            teacherId,
+            date,
+            startTime,
+            endTime,
+            sessionId
+        );
 
-            if (!conflictCheck.valid) {
-                throw new Error(conflictCheck.message);
-            }
+        if (!conflictCheck.valid) {
+            throw new Error(conflictCheck.message);
         }
-
-        if (data.classroom) session.classroom = data.classroom;
-        if (data.notes !== undefined) session.notes = data.notes;
-        if (data.startTime) session.startTime = data.startTime;
-        if (data.endTime) session.endTime = data.endTime;
-        if (data.date) session.date = new Date(data.date);
-        if (data.teacherId) session.teacherId = new Types.ObjectId(data.teacherId);
-        if (data.groupId) session.groupId = new Types.ObjectId(data.groupId);
-        if (data.scheduleId) session.scheduleId = new Types.ObjectId(data.scheduleId);
-
-        await session.save();
-        return await session.populate(['groupId', 'teacherId', 'subjectId', 'scheduleId']);
-    } catch (err) {
-        throw err;
     }
+
+    if (data.classroom) session.classroom = data.classroom;
+    if (data.notes !== undefined) session.notes = data.notes;
+    if (data.startTime) session.startTime = data.startTime;
+    if (data.endTime) session.endTime = data.endTime;
+    if (data.date) session.date = new Date(data.date);
+    if (data.teacherId) session.teacherId = new Types.ObjectId(data.teacherId);
+    if (data.groupId) session.groupId = new Types.ObjectId(data.groupId);
+    if (data.scheduleId) session.scheduleId = new Types.ObjectId(data.scheduleId);
+
+    await session.save();
+    return session.populate(['groupId', 'teacherId', 'subjectId', 'scheduleId']);
 };
 
 export const updateSessionStatus = async (
     sessionId: string,
     status: string
 ): Promise<ISession | null> => {
-    try {
-        const validStatuses = ['scheduled', 'in-progress', 'completed', 'cancelled'];
-        if (!validStatuses.includes(status)) {
-            throw new Error('Estado de sesión inválido');
-        }
-
-        return await Session.findByIdAndUpdate(
-            sessionId,
-            { status },
-            { new: true }
-        ).populate(['groupId', 'teacherId', 'subjectId']);
-    } catch (err) {
-        throw err;
+    const validStatuses = ['scheduled', 'in-progress', 'completed', 'cancelled'];
+    if (!validStatuses.includes(status)) {
+        throw new Error('Estado de sesión inválido');
     }
+
+    return Session.findByIdAndUpdate(
+        sessionId,
+        { status },
+        { new: true }
+    ).populate(['groupId', 'teacherId', 'subjectId']);
 };
 
 export const deleteSession = async (sessionId: string): Promise<ISession | null> => {
-    try {
-        // Delete associated attendance records
-        await Attendance.deleteMany({ sessionId: new Types.ObjectId(sessionId) });
-        
-        return await Session.findByIdAndDelete(sessionId);
-    } catch (err) {
-        throw err;
-    }
+    // Delete associated attendance records
+    await Attendance.deleteMany({ sessionId: new Types.ObjectId(sessionId) });
+    
+    return Session.findByIdAndDelete(sessionId);
 };
 
 export const getSessionsByGroup = async (groupId: string): Promise<ISession[]> => {
-    try {
-        return await Session.find({ groupId: new Types.ObjectId(groupId) })
-            .populate('teacherId', 'firstName lastName')
-            .populate('subjectId')
-            .sort({ date: 1, startTime: 1 });
-    } catch (err) {
-        throw err;
-    }
+    return Session.find({ groupId: new Types.ObjectId(groupId) })
+        .populate('teacherId', 'firstName lastName')
+        .populate('subjectId')
+        .sort({ date: 1, startTime: 1 });
 };
 
 export const getSessionsByTeacher = async (teacherId: string): Promise<ISession[]> => {
-    try {
-        return await Session.find({ teacherId: new Types.ObjectId(teacherId) })
-            .populate('groupId')
-            .populate('subjectId')
-            .sort({ date: 1, startTime: 1 });
-    } catch (err) {
-        throw err;
-    }
+    return Session.find({ teacherId: new Types.ObjectId(teacherId) })
+        .populate('groupId')
+        .populate('subjectId')
+        .sort({ date: 1, startTime: 1 });
 };
 
 // Generate all sessions for a schedule between two dates (one per matching weekday)

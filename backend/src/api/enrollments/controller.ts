@@ -12,7 +12,8 @@ export const getEnrollments = async (req: IRequestWithUser, res: Response): Prom
         });
         res.json(result);
     } catch (err) {
-        res.status(500).json({ message: 'Server error.', error: err });
+        console.error('[enrollments]', err);
+        res.status(500).json({ message: 'Server error.' });
     }
 };
 
@@ -22,7 +23,8 @@ export const getEnrollmentById = async (req: IRequestWithUser, res: Response): P
         if (!enrollment) { res.status(404).json({ message: 'Enrollment not found.' }); return; }
         res.json(enrollment);
     } catch (err) {
-        res.status(500).json({ message: 'Server error.', error: err });
+        console.error('[enrollments]', err);
+        res.status(500).json({ message: 'Server error.' });
     }
 };
 
@@ -46,7 +48,8 @@ export const createEnrollment = async (req: IRequestWithUser, res: Response): Pr
         if (knownMessages.includes(err.message)) {
             res.status(400).json({ message: err.message }); return;
         }
-        res.status(500).json({ message: 'Server error.', error: err });
+        console.error('[enrollments]', err);
+        res.status(500).json({ message: 'Server error.' });
     }
 };
 
@@ -57,6 +60,7 @@ export const updateEnrollmentStatus = async (req: IRequestWithUser, res: Respons
         if (!enrollment) { res.status(404).json({ message: 'Enrollment not found.' }); return; }
         res.json(enrollment);
     } catch (err) {
-        res.status(500).json({ message: 'Server error.', error: err });
+        console.error('[enrollments]', err);
+        res.status(500).json({ message: 'Server error.' });
     }
 };

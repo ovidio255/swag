@@ -7,7 +7,8 @@ export const getCareers = async (req: IRequestWithUser, res: Response): Promise<
         const careers = await service.getCareers();
         res.json(careers);
     } catch (err) {
-        res.status(500).json({ message: 'Server error.', error: err });
+        console.error('[careers]', err);
+        res.status(500).json({ message: 'Server error.' });
     }
 };
 
@@ -17,7 +18,8 @@ export const getCareerById = async (req: IRequestWithUser, res: Response): Promi
         if (!career) { res.status(404).json({ message: 'Career not found.' }); return; }
         res.json(career);
     } catch (err) {
-        res.status(500).json({ message: 'Server error.', error: err });
+        console.error('[careers]', err);
+        res.status(500).json({ message: 'Server error.' });
     }
 };
 
@@ -30,7 +32,8 @@ export const createCareer = async (req: IRequestWithUser, res: Response): Promis
             res.status(409).json({ message: 'El nombre o código de carrera ya existe.' });
             return;
         }
-        res.status(500).json({ message: 'Server error.', error: err });
+        console.error('[careers]', err);
+        res.status(500).json({ message: 'Server error.' });
     }
 };
 
@@ -40,7 +43,8 @@ export const updateCareer = async (req: IRequestWithUser, res: Response): Promis
         if (!career) { res.status(404).json({ message: 'Career not found.' }); return; }
         res.json(career);
     } catch (err) {
-        res.status(500).json({ message: 'Server error.', error: err });
+        console.error('[careers]', err);
+        res.status(500).json({ message: 'Server error.' });
     }
 };
 
@@ -50,6 +54,7 @@ export const deleteCareer = async (req: IRequestWithUser, res: Response): Promis
         if (!career) { res.status(404).json({ message: 'Career not found.' }); return; }
         res.json({ message: 'Career deactivated successfully.' });
     } catch (err) {
-        res.status(500).json({ message: 'Server error.', error: err });
+        console.error('[careers]', err);
+        res.status(500).json({ message: 'Server error.' });
     }
 };
